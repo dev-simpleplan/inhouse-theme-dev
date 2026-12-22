@@ -12,11 +12,11 @@
   "name": "t:general.header",
   "sections": {
     "header": {
-      "type": "header",
+      "type": "sp-header",
       "settings": {}
     }
   },
   "order": [
     "header"
-  ],
+  ]
 }

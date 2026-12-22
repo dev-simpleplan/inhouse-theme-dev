@@ -1,0 +1,28 @@
+{% doc %}
+  Left column of the list and detail mega menu: every top level menu link.
+  Links that own a mega menu panel switch to that panel, the others are plain links.
+
+  @param {object} menu - The header menu
+  @param {number} active - Position of the link whose panel is open
+  @param {string} mega_keys - Comma separated positions of links that own a mega menu panel
+{% enddoc %}
+
+<ul class="sp-mega__list" role="list">
+  {% for item in menu.links %}
+    {% assign token = ',' | append: forloop.index | append: ',' %}
+    <li>
+      {% if mega_keys contains token %}
+        <button
+          type="button"
+          class="sp-header__link sp-mega__list-link{% if forloop.index == active %} is-active{% endif %}"
+          data-sp-switch="{{ forloop.index }}"
+          {% if forloop.index == active %}aria-current="true"{% endif %}
+        >
+          {{ item.title | escape }}
+        </button>
+      {% else %}
+        <a class="sp-header__link sp-mega__list-link" href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>

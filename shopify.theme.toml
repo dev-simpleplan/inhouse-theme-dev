@@ -1,0 +1,3 @@
+# Is folder se chalne wali Shopify CLI commands ka default store
+[environments.default]
+store = "in-house-theme-17amsbes.myshopify.com"

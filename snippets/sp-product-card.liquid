@@ -1,0 +1,144 @@
+{% doc %}
+  Product card used by product grids and carousels.
+
+  @param {product} [product] - Product to show. Shows a placeholder when empty
+  @param {string} [image_ratio] - 'portrait' (default), 'square' or 'natural'
+  @param {boolean} [show_vendor] - Show the vendor above the title
+  @param {string} [sizes] - Image sizes attribute to match the parent grid
+  @param {string} [loading] - 'lazy' (default) or 'eager' for cards visible on first load
+
+  @example
+  {% render 'sp-product-card', product: product, image_ratio: 'square' %}
+{% enddoc %}
+
+{% liquid
+  assign ratio = image_ratio | default: 'portrait'
+  assign image_sizes = sizes | default: '(min-width: 990px) 25vw, 50vw'
+  assign image_loading = loading | default: 'lazy'
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+%}
+
+<div class="sp-product-card">
+  <div class="sp-product-card__media sp-product-card__media--{{ ratio }}">
+    {% if product.featured_image %}
+      {% liquid
+        assign alt = product.featured_image.alt | default: product.title
+      %}
+      {{
+        product.featured_image
+        | image_url: width: 1200
+        | image_tag: widths: '200, 300, 400, 600, 800, 1200', sizes: image_sizes, loading: image_loading, alt: alt
+      }}
+    {% else %}
+      {{ 'product-1' | placeholder_svg_tag: 'sp-product-card__placeholder' }}
+    {% endif %}
+
+    {% if product %}
+      {% if product.available == false %}
+        <span class="sp-product-card__badge">{{ 'products.card.sold_out' | t }}</span>
+      {% elsif on_sale %}
+        <span class="sp-product-card__badge">{{ 'products.card.sale' | t }}</span>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  {% if product %}
+    {% if show_vendor %}
+      <p class="sp-product-card__vendor">{{ product.vendor | escape }}</p>
+    {% endif %}
+
+    <h3 class="sp-product-card__title">
+      <a class="sp-product-card__link" href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+
+    <p class="sp-product-card__price">
+      {% if on_sale %}
+        <span class="sp-visually-hidden">{{ 'products.card.regular_price' | t }}</span>
+        <s class="sp-product-card__compare">{{ product.compare_at_price | money }}</s>
+        <span class="sp-visually-hidden">{{ 'products.card.sale_price' | t }}</span>
+      {% endif %}
+
+      {% if product.price_varies %}
+        {% assign price = product.price_min | money %}
+        {{ 'products.card.from_price' | t: price: price }}
+      {% else %}
+        {{ product.price | money }}
+      {% endif %}
+    </p>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .sp-product-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .sp-product-card__media {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--style-border-radius-cards);
+    margin-block-end: 0.375rem;
+  }
+
+  .sp-product-card__media--portrait {
+    aspect-ratio: 4 / 5;
+  }
+
+  .sp-product-card__media--square {
+    aspect-ratio: 1;
+  }
+
+  .sp-product-card__media img,
+  .sp-product-card__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .sp-product-card__media--natural img {
+    height: auto;
+  }
+
+  .sp-product-card__badge {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--style-border-radius-buttons);
+    background-color: var(--color-button-background);
+    color: var(--color-button-label);
+    font-size: 0.8125rem;
+  }
+
+  .sp-product-card__vendor {
+    font-size: 0.8125rem;
+    opacity: 0.75;
+  }
+
+  .sp-product-card__title {
+    font-size: 1rem;
+  }
+
+  .sp-product-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Makes the whole card clickable while keeping one link for keyboard and screen reader users */
+  .sp-product-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .sp-product-card__compare {
+    margin-inline-end: 0.375rem;
+    opacity: 0.65;
+  }
+{% endstylesheet %}

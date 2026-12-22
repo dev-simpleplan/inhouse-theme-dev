@@ -12,11 +12,29 @@
   "name": "t:general.footer",
   "sections": {
     "footer": {
-      "type": "footer",
-      "settings": {
-        "menu": "",
-        "show_payment_icons": true
-      }
+      "type": "sp-footer",
+      "blocks": {
+        "brand": {
+          "type": "brand",
+          "settings": {}
+        },
+        "menu": {
+          "type": "menu",
+          "settings": {
+            "menu": "footer"
+          }
+        },
+        "newsletter": {
+          "type": "newsletter",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "brand",
+        "menu",
+        "newsletter"
+      ],
+      "settings": {}
     }
   },
   "order": [

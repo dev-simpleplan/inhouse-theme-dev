@@ -8,5 +8,41 @@
  * ------------------------------------------------------------
  */
 {
-  "current": {}
+  "current": {
+    "color_schemes": {
+      "scheme-1": {
+        "settings": {
+          "background": "#FFFFFF",
+          "foreground": "#1F1F1F",
+          "accent": "#1F1F1F",
+          "border": "#E2E2E2",
+          "button_background": "#1F1F1F",
+          "button_label": "#FFFFFF",
+          "secondary_button_label": "#1F1F1F"
+        }
+      },
+      "scheme-2": {
+        "settings": {
+          "background": "#F5F3EE",
+          "foreground": "#1F1F1F",
+          "accent": "#1F1F1F",
+          "border": "#DEDAD0",
+          "button_background": "#1F1F1F",
+          "button_label": "#FFFFFF",
+          "secondary_button_label": "#1F1F1F"
+        }
+      },
+      "scheme-3": {
+        "settings": {
+          "background": "#1F1F1F",
+          "foreground": "#FFFFFF",
+          "accent": "#FFFFFF",
+          "border": "#444444",
+          "button_background": "#FFFFFF",
+          "button_label": "#1F1F1F",
+          "secondary_button_label": "#FFFFFF"
+        }
+      }
+    }
+  }
 }
