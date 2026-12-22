@@ -1,0 +1,28 @@
+{% doc %}
+  Image cards for a mega menu: one tile per child link, using the image of the
+  collection or product the link points to.
+
+  @param {object} link - The parent menu link
+{% enddoc %}
+
+{% if link.links.size > 0 %}
+  <ul class="sp-mega__cards" role="list">
+    {% for child in link.links %}
+      {% assign image = child.object.featured_image | default: child.object.image %}
+      <li>
+        <a class="sp-mega__card" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>
+          <span class="sp-mega__card-media">
+            {% if image %}
+              {{
+                image
+                | image_url: width: 600
+                | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 990px) 15rem, 40vw', loading: 'lazy', alt: ''
+              }}
+            {% endif %}
+          </span>
+          <span class="sp-mega__card-title">{{ child.title | escape }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

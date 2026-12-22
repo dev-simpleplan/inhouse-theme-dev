@@ -1,0 +1,100 @@
+.sp-announcement {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-size: 0.875rem;
+}
+
+.sp-announcement__list {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem var(--sp-gap);
+  padding: var(--sp-pad-y) var(--page-margin);
+  list-style: none;
+  text-align: center;
+}
+
+.sp-announcement__item a {
+  color: inherit;
+}
+
+.sp-announcement--split .sp-announcement__list {
+  justify-content: space-between;
+}
+
+.sp-announcement__button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sp-announcement__button--previous .sp-icon {
+  rotate: 90deg;
+}
+
+.sp-announcement__button--next .sp-icon {
+  rotate: -90deg;
+}
+
+.sp-announcement__viewport {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.sp-announcement--marquee .sp-announcement__list {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  justify-content: space-around;
+  min-width: 100%;
+  padding-inline: 1rem;
+  white-space: nowrap;
+  animation: sp-marquee var(--sp-marquee-duration) linear infinite;
+}
+
+.sp-announcement--marquee:hover .sp-announcement__list,
+.sp-announcement--marquee:focus-within .sp-announcement__list,
+.sp-announcement--marquee.is-paused .sp-announcement__list {
+  animation-play-state: paused;
+}
+
+.sp-announcement__when-paused,
+.sp-announcement.is-paused .sp-announcement__when-playing {
+  display: none;
+}
+
+.sp-announcement.is-paused .sp-announcement__when-paused {
+  display: inline;
+}
+
+@keyframes sp-marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-announcement--marquee .sp-announcement__list {
+    flex: 1;
+    flex-wrap: wrap;
+    white-space: normal;
+    animation: none;
+  }
+
+  .sp-announcement--marquee .sp-announcement__list[aria-hidden],
+  .sp-announcement--marquee .sp-announcement__button {
+    display: none;
+  }
+}

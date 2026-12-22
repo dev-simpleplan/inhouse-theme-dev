@@ -1,0 +1,101 @@
+{% doc %}
+  Country and language picker. Renders nothing when there is only one choice for both.
+
+  @param {string} id - Unique suffix for form and field ids
+  @param {boolean} [show_country]
+  @param {boolean} [show_language]
+{% enddoc %}
+
+{% liquid
+  assign has_country = false
+  assign has_language = false
+  if show_country and localization.available_countries.size > 1
+    assign has_country = true
+  endif
+  if show_language and localization.available_languages.size > 1
+    assign has_language = true
+  endif
+%}
+
+{% if has_country or has_language %}
+  <details class="sp-localization" data-sp-dropdown>
+    <summary class="sp-localization__toggle">
+      <span class="sp-visually-hidden">{{ 'header.country_and_language' | t }}</span>
+      {% if has_country %}
+        <span>{{ localization.country.iso_code }} · {{ localization.country.currency.iso_code }}</span>
+      {% else %}
+        <span>{{ localization.language.endonym_name }}</span>
+      {% endif %}
+      {% render 'sp-icon', name: 'chevron' %}
+    </summary>
+
+    <div class="sp-localization__panel">
+      {% form 'localization', id: id %}
+        {% if has_country %}
+          <label for="{{ id }}-country">{{ 'header.country' | t }}</label>
+          <select id="{{ id }}-country" name="country_code">
+            {% for country in localization.available_countries %}
+              <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>
+                {{ country.name }} ({{ country.currency.iso_code }})
+              </option>
+            {% endfor %}
+          </select>
+        {% endif %}
+        {% if has_language %}
+          <label for="{{ id }}-language">{{ 'header.language' | t }}</label>
+          <select id="{{ id }}-language" name="language_code">
+            {% for language in localization.available_languages %}
+              <option value="{{ language.iso_code }}" lang="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>
+                {{ language.endonym_name }}
+              </option>
+            {% endfor %}
+          </select>
+        {% endif %}
+        <button type="submit" class="sp-button sp-button--primary">{{ 'header.update' | t }}</button>
+      {% endform %}
+    </div>
+  </details>
+{% endif %}
+
+{% stylesheet %}
+  .sp-localization {
+    position: relative;
+  }
+
+  .sp-localization__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .sp-localization__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .sp-localization__panel {
+    position: absolute;
+    top: 100%;
+    inset-inline-end: 0;
+    z-index: 2;
+    min-width: 14rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-cards);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    text-align: start;
+  }
+
+  .sp-localization__panel form {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .sp-localization__panel select {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+  }
+{% endstylesheet %}

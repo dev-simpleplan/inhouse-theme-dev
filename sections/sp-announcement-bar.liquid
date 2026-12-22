@@ -1,0 +1,108 @@
+{{ 'sp-announcement.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sp-announcement.js' | asset_url }}" defer></script>
+
+{% liquid
+  assign s = section.settings
+%}
+
+{% capture items %}
+  {% for block in section.blocks %}
+    {% if block.settings.text != blank %}
+      <li class="sp-announcement__item" data-sp-item {{ block.shopify_attributes }}>
+        {% if block.settings.link != blank %}
+          <a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>
+        {% else %}
+          <span>{{ block.settings.text | escape }}</span>
+        {% endif %}
+      </li>
+    {% endif %}
+  {% endfor %}
+{% endcapture %}
+
+{% if section.blocks.size > 0 %}
+  <sp-announcement
+    class="sp-announcement full-width sp-color-{{ s.color_scheme }} sp-announcement--{{ s.layout }}"
+    role="region"
+    aria-label="{{ 'announcement.label' | t }}"
+    data-layout="{{ s.layout }}"
+    data-interval="{{ s.interval }}"
+    style="--sp-marquee-duration: {{ s.marquee_duration }}s; --sp-pad-y: {{ s.padding_y }}px; --sp-gap: {{ s.gap }}px;"
+  >
+    {% case s.layout %}
+      {% when 'marquee' %}
+        <div class="sp-announcement__viewport">
+          <ul class="sp-announcement__list" role="list">{{ items }}</ul>
+          {% # Visual copy that makes the loop seamless %}
+          <ul class="sp-announcement__list" role="list" aria-hidden="true" inert>{{ items }}</ul>
+        </div>
+        <button type="button" class="sp-announcement__button" data-sp-toggle>
+          <span class="sp-announcement__when-playing">
+            {% render 'sp-icon', name: 'pause' %}
+            <span class="sp-visually-hidden">{{ 'announcement.pause' | t }}</span>
+          </span>
+          <span class="sp-announcement__when-paused">
+            {% render 'sp-icon', name: 'play' %}
+            <span class="sp-visually-hidden">{{ 'announcement.play' | t }}</span>
+          </span>
+        </button>
+
+      {% when 'rotate' %}
+        {% if section.blocks.size > 1 %}
+          <button type="button" class="sp-announcement__button sp-announcement__button--previous" data-sp-previous>
+            {% render 'sp-icon', name: 'chevron' %}
+            <span class="sp-visually-hidden">{{ 'announcement.previous' | t }}</span>
+          </button>
+        {% endif %}
+        <ul class="sp-announcement__list" role="list">{{ items }}</ul>
+        {% if section.blocks.size > 1 %}
+          <button type="button" class="sp-announcement__button sp-announcement__button--next" data-sp-next>
+            {% render 'sp-icon', name: 'chevron' %}
+            <span class="sp-visually-hidden">{{ 'announcement.next' | t }}</span>
+          </button>
+        {% endif %}
+
+      {% else %}
+        <ul class="sp-announcement__list" role="list">{{ items }}</ul>
+    {% endcase %}
+  </sp-announcement>
+{% endif %}
+
+{% schema %}
+{
+  "name": "t:sp_announcement.name",
+  "class": "sp-announcement-section",
+  "enabled_on": { "groups": ["header", "footer"] },
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sp_announcement.layout",
+      "options": [
+        { "value": "static", "label": "t:sp_announcement.static" },
+        { "value": "split", "label": "t:sp_announcement.split" },
+        { "value": "rotate", "label": "t:sp_announcement.rotate" },
+        { "value": "marquee", "label": "t:sp_announcement.marquee" }
+      ],
+      "default": "static"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sp_header.color_scheme", "default": "scheme-3" },
+    { "type": "range", "id": "interval", "label": "t:sp_announcement.interval", "min": 3, "max": 10, "step": 1, "unit": "s", "default": 5 },
+    { "type": "range", "id": "marquee_duration", "label": "t:sp_announcement.duration", "min": 10, "max": 60, "step": 5, "unit": "s", "default": 30 },
+    {"type": "header", "content": "t:sp_spacing.heading"},
+    {"type": "range", "id": "padding_y", "label": "t:sp_spacing.padding_y_single", "min": 0, "max": 24, "step": 2, "unit": "px", "default": 8},
+    {"type": "range", "id": "gap", "label": "t:sp_spacing.gap", "min": 0, "max": 80, "step": 4, "unit": "px", "default": 32}
+  ],
+  "blocks": [
+    {
+      "type": "announcement",
+      "name": "t:sp_announcement.announcement",
+      "settings": [
+        { "type": "text", "id": "text", "label": "t:labels.text" },
+        { "type": "url", "id": "link", "label": "t:sp_header.promo_link" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "t:sp_announcement.name", "blocks": [{ "type": "announcement" }] }]
+}
+{% endschema %}

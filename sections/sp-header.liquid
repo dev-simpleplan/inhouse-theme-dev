@@ -1,0 +1,1061 @@
+{{ 'sp-header.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sp-header.js' | asset_url }}" defer></script>
+
+{% liquid
+  assign s = section.settings
+  assign menu = s.menu
+  assign drawer_id = 'SpDrawer-' | append: section.id
+
+  assign header_style = s.header_style
+  if header_style == 'transparent' and template.name != 'index'
+    assign header_style = 'solid'
+  endif
+  assign overlay = false
+  if s.header_style != 'solid' and template.name == 'index'
+    assign overlay = true
+  endif
+
+  assign cart_label = s.cart_label
+  if cart_label == blank
+    assign cart_label = 'header.cart' | t
+  endif
+
+  comment
+    desktop_menu: inline = links only, both = menu button and links, button = menu button only.
+    The menu button needs the start slot, so those modes use the logo in the center layout.
+  endcomment
+  assign layout = s.layout
+  assign desktop_menu = s.desktop_menu
+  if layout == 'minimal'
+    assign desktop_menu = 'button'
+  endif
+  if desktop_menu != 'inline' and layout != 'minimal'
+    assign layout = 'logo_center'
+  endif
+
+  assign side_mega = false
+  if s.mega_width == 'side'
+    assign side_mega = true
+  endif
+  assign drawer_panels = false
+  if side_mega or s.drawer_submenu == 'panel'
+    assign drawer_panels = true
+  endif
+
+  assign mega_keys = ','
+  for top_link in menu.links
+    assign top_name = top_link.title | downcase | strip
+    for block in section.blocks
+      assign block_name = block.settings.menu_item | downcase | strip
+      if block_name == top_name
+        assign mega_keys = mega_keys | append: forloop.parentloop.index | append: ','
+        break
+      endif
+    endfor
+  endfor
+
+  assign logo_first = false
+  if layout == 'stacked' or layout == 'inline' or layout == 'center_menu'
+    assign logo_first = true
+  endif
+%}
+
+{% capture logo_html %}
+  <div class="sp-header__logo">
+    <a href="{{ routes.root_url }}">
+      {% if s.logo %}
+        {{
+          s.logo
+          | image_url: width: 600
+          | image_tag: widths: '150, 300, 450, 600', sizes: '300px', loading: 'eager', alt: shop.name, class: 'sp-header__logo-image'
+        }}
+      {% else %}
+        <span class="sp-header__logo-text">{{ shop.name | escape }}</span>
+      {% endif %}
+    </a>
+  </div>
+{% endcapture %}
+
+<sp-header
+  class="sp-header full-width sp-color-{{ s.color_scheme }} sp-header--{{ layout }} sp-header--menu-{{ desktop_menu }} sp-header--mega-{{ s.mega_width }} sp-header--drawer-{{ s.drawer_style }}{% if drawer_panels %} sp-header--drawer-panels{% endif %} sp-header--mobile-menu-{{ s.mobile_menu }} sp-header--{{ header_style }} sp-header--mobile-{{ s.mobile_logo_position }}{% if s.sticky %} sp-header--sticky{% endif %}{% if overlay %} sp-header--overlay{% endif %}{% if s.uppercase %} sp-header--uppercase{% endif %}{% if s.underline %} sp-header--underline{% endif %}"
+  data-open-on="{{ s.mega_open }}"
+  style="--sp-logo-width: {{ s.logo_width }}px; --sp-logo-width-mobile: {{ s.logo_width_mobile }}px; --sp-pad-y: {{ s.padding_y }}px; --sp-pad-y-mobile: {{ s.padding_y_mobile }}px; --sp-menu-gap: {{ s.menu_gap }}px; --sp-actions-gap: {{ s.actions_gap }}px; --sp-floating-margin: {{ s.floating_margin }}px; --sp-mega-padding: {{ s.mega_padding }}px; --sp-mega-gap: {{ s.mega_gap }}px;"
+>
+  <header class="sp-header__bar">
+    {% if logo_first %}{{ logo_html }}{% endif %}
+
+    <div class="sp-header__start">
+      <button type="button" class="sp-header__link sp-header__toggle" data-sp-open aria-controls="{{ drawer_id }}" aria-haspopup="dialog">
+        {% if s.menu_trigger == 'text' %}
+          {{ 'header.menu' | t }}
+        {% else %}
+          {% render 'sp-icon', name: 'menu' %}
+          <span class="sp-visually-hidden">{{ 'header.menu' | t }}</span>
+        {% endif %}
+      </button>
+
+      {% if menu.links.size > 0 and desktop_menu != 'button' or menu.links.size > 0 and s.mobile_menu == 'inline' %}
+        <nav class="sp-header__nav" aria-label="{{ 'header.main_navigation' | t }}">
+          <ul class="sp-header__menu" role="list">
+            {% for link in menu.links %}
+              {% liquid
+                assign link_class = 'sp-header__link'
+                if forloop.first and s.first_item_button
+                  assign link_class = 'sp-header__link sp-header__link--pill'
+                endif
+                assign mega = nil
+                assign link_name = link.title | downcase | strip
+                for block in section.blocks
+                  assign block_name = block.settings.menu_item | downcase | strip
+                  if block_name == link_name
+                    assign mega = block
+                  endif
+                endfor
+              %}
+              <li>
+                {% if mega and side_mega %}
+                  <button
+                    type="button"
+                    class="{{ link_class }}{% if link.child_active %} is-active{% endif %}"
+                    data-sp-open
+                    data-sp-open-panel="{{ forloop.index }}"
+                    aria-controls="{{ drawer_id }}"
+                    aria-haspopup="dialog"
+                  >
+                    {{ link.title | escape }}
+                    {% render 'sp-icon', name: 'chevron' %}
+                  </button>
+                {% elsif mega %}
+                  <details class="sp-header__dropdown sp-header__dropdown--mega" data-sp-dropdown data-sp-key="{{ forloop.index }}">
+                    <summary class="{{ link_class }}{% if link.child_active %} is-active{% endif %}">
+                      {{ link.title | escape }}
+                      {% render 'sp-icon', name: 'chevron' %}
+                    </summary>
+                    {% liquid
+                      assign mega_layout = mega.settings.layout
+                      case mega.settings.card_ratio
+                        when 'portrait'
+                          assign card_ratio = '4 / 5'
+                        when 'landscape'
+                          assign card_ratio = '4 / 3'
+                        else
+                          assign card_ratio = '1 / 1'
+                      endcase
+                    %}
+                    <div class="sp-mega sp-mega--{{ mega_layout }}" style="--sp-card-columns: {{ mega.settings.card_columns }}; --sp-card-ratio: {{ card_ratio }};" {{ mega.shopify_attributes }}>
+                      {% if mega.settings.show_menu_list and mega_layout != 'cards' %}
+                        {% render 'sp-mega-list', menu: menu, active: forloop.index, mega_keys: mega_keys %}
+                      {% endif %}
+                      <div class="sp-mega__main">
+                        {% if mega_layout == 'cards' %}
+                          {% render 'sp-mega-cards', link: link %}
+                        {% elsif link.links.size > 0 %}
+                          <ul class="sp-mega__columns" role="list">
+                            {% for child in link.links %}
+                              <li>
+                                <a class="sp-header__link sp-mega__title" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+                                {% if child.links.size > 0 %}
+                                  <ul role="list">
+                                    {% for grandchild in child.links %}
+                                      <li><a class="sp-header__link" href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>
+                                    {% endfor %}
+                                  </ul>
+                                {% endif %}
+                              </li>
+                            {% endfor %}
+                          </ul>
+                        {% endif %}
+                        <a class="sp-header__link" href="{{ link.url }}">{{ 'header.view_all' | t: title: link.title }}</a>
+                      </div>
+                      {% render 'sp-mega-promos', block: mega %}
+                    </div>
+                  </details>
+                {% elsif link.links.size > 0 %}
+                  <details class="sp-header__dropdown" data-sp-dropdown>
+                    <summary class="{{ link_class }}{% if link.child_active %} is-active{% endif %}">
+                      {{ link.title | escape }}
+                      {% render 'sp-icon', name: 'chevron' %}
+                    </summary>
+                    <ul class="sp-header__submenu" role="list">
+                      <li>
+                        <a class="sp-header__link" href="{{ link.url }}">{{ 'header.view_all' | t: title: link.title }}</a>
+                      </li>
+                      {% for child in link.links %}
+                        <li>
+                          <a class="sp-header__link" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+                          {% if child.links.size > 0 %}
+                            <ul class="sp-header__subsubmenu" role="list">
+                              {% for grandchild in child.links %}
+                                <li><a class="sp-header__link" href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>
+                              {% endfor %}
+                            </ul>
+                          {% endif %}
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  </details>
+                {% else %}
+                  <a class="{{ link_class }}" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+
+    {% unless logo_first %}{{ logo_html }}{% endunless %}
+
+    <div class="sp-header__actions">
+      {% if s.utility_label != blank and s.utility_link != blank %}
+        <a class="sp-header__link sp-header__desktop" href="{{ s.utility_link }}">{{ s.utility_label | escape }}</a>
+      {% endif %}
+
+      <div class="sp-header__desktop">
+        {% assign localization_id = 'SpLocale-' | append: section.id %}
+        {% render 'sp-localization', id: localization_id, show_country: s.show_country, show_language: s.show_language %}
+      </div>
+
+      {% if s.show_search %}
+        <a class="sp-header__link" href="{{ routes.search_url }}">
+          {% if s.action_style == 'text' %}
+            {{ 'header.search' | t }}
+          {% else %}
+            {% render 'sp-icon', name: 'search' %}
+            <span class="sp-visually-hidden">{{ 'header.search' | t }}</span>
+          {% endif %}
+        </a>
+      {% endif %}
+
+      {% if s.show_account and shop.customer_accounts_enabled %}
+        {% liquid
+          if customer
+            assign account_label = 'header.account' | t
+          else
+            assign account_label = 'header.log_in' | t
+          endif
+        %}
+        <a class="sp-header__link sp-header__desktop" href="{{ routes.account_url }}">
+          {% if s.action_style == 'text' %}
+            {{ account_label }}
+          {% else %}
+            {% render 'sp-icon', name: 'account' %}
+            <span class="sp-visually-hidden">{{ account_label }}</span>
+          {% endif %}
+        </a>
+      {% endif %}
+
+      <a class="sp-header__link sp-header__cart" href="{{ routes.cart_url }}">
+        {% if s.action_style == 'text' %}
+          {{ cart_label | escape }}
+        {% else %}
+          {% render 'sp-icon', name: 'cart' %}
+          <span class="sp-visually-hidden">{{ cart_label | escape }}</span>
+        {% endif %}
+        {% if cart.item_count > 0 %}
+          <span class="sp-header__count" aria-hidden="true">{{ cart.item_count }}</span>
+          <span class="sp-visually-hidden">{{ 'header.cart_count' | t: count: cart.item_count }}</span>
+        {% endif %}
+      </a>
+
+      {% if s.cta_link != blank %}
+        <div class="sp-header__desktop">
+          {% render 'sp-button', label: s.cta_label, url: s.cta_link %}
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% capture drawer_extra %}
+      <div class="sp-header__drawer-extra">
+        {% if s.utility_label != blank and s.utility_link != blank %}
+          <a class="sp-header__link" href="{{ s.utility_link }}">{{ s.utility_label | escape }}</a>
+        {% endif %}
+        {% if s.show_account and shop.customer_accounts_enabled %}
+          <a class="sp-header__link" href="{{ routes.account_url }}">{{ 'header.account' | t }}</a>
+        {% endif %}
+        {% assign localization_id = 'SpLocaleDrawer-' | append: section.id %}
+        {% render 'sp-localization', id: localization_id, show_country: s.show_country, show_language: s.show_language %}
+        {% if s.cta_link != blank %}
+          {% render 'sp-button', label: s.cta_label, url: s.cta_link %}
+        {% endif %}
+      </div>
+  {% endcapture %}
+
+  {% if drawer_panels %}
+    <dialog id="{{ drawer_id }}" class="sp-header__drawer sp-header__drawer--panels sp-color-{{ s.color_scheme }}" aria-label="{{ 'header.menu' | t }}" scroll-lock>
+      <div class="sp-drawer__sheet">
+        <div class="sp-drawer__top">
+          {{ logo_html }}
+          <button type="button" class="sp-header__link sp-header__close" data-sp-close>
+            {% render 'sp-icon', name: 'close' %}
+            <span class="sp-visually-hidden">{{ 'header.close' | t }}</span>
+          </button>
+        </div>
+
+        <nav class="sp-drawer__nav" aria-label="{{ 'header.main_navigation' | t }}">
+          <ul class="sp-drawer__list" role="list">
+            {% for link in menu.links %}
+              {% liquid
+                assign mega = nil
+                assign link_name = link.title | downcase | strip
+                for block in section.blocks
+                  assign block_name = block.settings.menu_item | downcase | strip
+                  if block_name == link_name
+                    assign mega = block
+                  endif
+                endfor
+              %}
+              <li class="sp-drawer__item">
+                {% if link.links.size > 0 or mega %}
+                  <button
+                    type="button"
+                    class="sp-header__link sp-drawer__link"
+                    data-sp-panel="{{ forloop.index }}"
+                    aria-expanded="false"
+                    aria-controls="{{ drawer_id }}-panel-{{ forloop.index }}"
+                  >
+                    {{ link.title | escape }}
+                    {% render 'sp-icon', name: 'chevron' %}
+                  </button>
+                {% else %}
+                  <a class="sp-header__link sp-drawer__link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+
+        {{ drawer_extra }}
+      </div>
+
+      {% for link in menu.links %}
+        {% liquid
+          assign mega = nil
+          assign link_name = link.title | downcase | strip
+          for block in section.blocks
+            assign block_name = block.settings.menu_item | downcase | strip
+            if block_name == link_name
+              assign mega = block
+            endif
+          endfor
+        %}
+        {% if link.links.size > 0 or mega %}
+          <div
+            class="sp-drawer__panel"
+            id="{{ drawer_id }}-panel-{{ forloop.index }}"
+            data-sp-panel-id="{{ forloop.index }}"
+            role="region"
+            aria-label="{{ link.title | escape }}"
+            hidden
+            {% if mega %}{{ mega.shopify_attributes }}{% endif %}
+          >
+            <div class="sp-drawer__top">
+              <span class="sp-drawer__title">{{ link.title | escape }}</span>
+              <button type="button" class="sp-header__link sp-drawer__back" data-sp-panel-back>
+                {% render 'sp-icon', name: 'chevron' %}
+                <span class="sp-visually-hidden">{{ 'header.back' | t }}</span>
+              </button>
+            </div>
+
+            <div class="sp-drawer__body">
+              {% if mega and mega.settings.layout == 'cards' %}
+                {% render 'sp-mega-cards', link: link %}
+              {% else %}
+                <ul class="sp-drawer__groups" role="list">
+                  {% for child in link.links %}
+                    <li class="sp-drawer__group">
+                      <a class="sp-header__link sp-drawer__heading" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+                      {% if child.links.size > 0 %}
+                        <ul role="list">
+                          {% for grandchild in child.links %}
+                            <li><a class="sp-header__link" href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>
+                          {% endfor %}
+                        </ul>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+              <a class="sp-header__link sp-drawer__all" href="{{ link.url }}">{{ 'header.view_all' | t: title: link.title }}</a>
+              {% if mega %}
+                {% render 'sp-mega-promos', block: mega %}
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </dialog>
+  {% else %}
+    <dialog id="{{ drawer_id }}" class="sp-header__drawer sp-header__drawer--{{ s.drawer_style }} sp-color-{{ s.color_scheme }}" aria-label="{{ 'header.menu' | t }}" scroll-lock>
+      <div class="sp-header__drawer-inner">
+        <button type="button" class="sp-header__link sp-header__close" data-sp-close>
+          {% render 'sp-icon', name: 'close' %}
+          <span class="sp-visually-hidden">{{ 'header.close' | t }}</span>
+        </button>
+
+        <nav aria-label="{{ 'header.main_navigation' | t }}">
+          <ul class="sp-header__drawer-menu" role="list">
+            {% for link in menu.links %}
+              {% liquid
+                assign mega = nil
+                assign link_name = link.title | downcase | strip
+                for block in section.blocks
+                  assign block_name = block.settings.menu_item | downcase | strip
+                  if block_name == link_name
+                    assign mega = block
+                  endif
+                endfor
+              %}
+              <li>
+                {% if link.links.size > 0 or mega %}
+                  <details>
+                    <summary class="sp-header__link">
+                      {{ link.title | escape }}
+                      {% render 'sp-icon', name: 'chevron' %}
+                    </summary>
+                    <ul role="list">
+                      <li><a class="sp-header__link" href="{{ link.url }}">{{ 'header.view_all' | t: title: link.title }}</a></li>
+                      {% for child in link.links %}
+                        <li>
+                          <a class="sp-header__link" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+                          {% if child.links.size > 0 %}
+                            <ul role="list">
+                              {% for grandchild in child.links %}
+                                <li><a class="sp-header__link" href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>
+                              {% endfor %}
+                            </ul>
+                          {% endif %}
+                        </li>
+                      {% endfor %}
+                    </ul>
+                    {% if mega %}
+                      {% render 'sp-mega-promos', block: mega %}
+                    {% endif %}
+                  </details>
+                {% else %}
+                  <a class="sp-header__link" href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+
+        {{ drawer_extra }}
+      </div>
+    </dialog>
+  {% endif %}
+</sp-header>
+
+{% schema %}
+{
+  "name": "t:sp_header.name",
+  "class": "sp-header-section",
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sp_header.desktop_heading"
+    },
+    {
+      "type": "select",
+      "id": "desktop_menu",
+      "label": "t:sp_header.desktop_menu",
+      "info": "t:sp_header.desktop_menu_info",
+      "options": [
+        {
+          "value": "inline",
+          "label": "t:sp_header.desktop_menu_inline"
+        },
+        {
+          "value": "both",
+          "label": "t:sp_header.desktop_menu_both"
+        },
+        {
+          "value": "button",
+          "label": "t:sp_header.desktop_menu_button"
+        }
+      ],
+      "default": "inline"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sp_header.layout",
+      "options": [
+        {
+          "value": "stacked",
+          "label": "t:sp_header.layout_stacked"
+        },
+        {
+          "value": "inline",
+          "label": "t:sp_header.layout_inline"
+        },
+        {
+          "value": "center_menu",
+          "label": "t:sp_header.layout_center_menu"
+        },
+        {
+          "value": "logo_center",
+          "label": "t:sp_header.layout_logo_center"
+        }
+      ],
+      "default": "inline",
+      "info": "t:sp_header.layout_info"
+    },
+    {
+      "type": "select",
+      "id": "header_style",
+      "label": "t:sp_header.style",
+      "info": "t:sp_header.style_info",
+      "options": [
+        {
+          "value": "solid",
+          "label": "t:sp_header.style_solid"
+        },
+        {
+          "value": "transparent",
+          "label": "t:sp_header.style_transparent"
+        },
+        {
+          "value": "floating",
+          "label": "t:sp_header.style_floating"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:sp_header.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "t:sp_header.sticky",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sp_header.logo_heading"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:sp_header.logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "t:sp_header.logo_width",
+      "min": 60,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "default": 140
+    },
+    {
+      "type": "range",
+      "id": "logo_width_mobile",
+      "label": "t:sp_header.logo_width_mobile",
+      "min": 50,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "t:sp_header.menu_heading"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:labels.menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase",
+      "label": "t:sp_header.uppercase",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "underline",
+      "label": "t:sp_header.underline",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "first_item_button",
+      "label": "t:sp_header.first_item_button",
+      "default": false,
+      "visible_if": "{{ section.settings.desktop_menu != 'button' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sp_header.mega_heading"
+    },
+    {
+      "type": "select",
+      "id": "mega_width",
+      "label": "t:sp_header.mega_width",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:sp_header.mega_width_full"
+        },
+        {
+          "value": "contained",
+          "label": "t:sp_header.mega_width_contained"
+        },
+        {
+          "value": "fullscreen",
+          "label": "t:sp_header.mega_width_fullscreen"
+        },
+        {
+          "value": "overlay",
+          "label": "t:sp_header.mega_width_overlay"
+        },
+        {
+          "value": "side",
+          "label": "t:sp_header.mega_width_side"
+        }
+      ],
+      "default": "full",
+      "visible_if": "{{ section.settings.desktop_menu != 'button' }}",
+      "info": "t:sp_header.mega_width_info"
+    },
+    {
+      "type": "select",
+      "id": "mega_open",
+      "label": "t:sp_header.mega_open",
+      "options": [
+        {
+          "value": "click",
+          "label": "t:sp_header.mega_open_click"
+        },
+        {
+          "value": "hover",
+          "label": "t:sp_header.mega_open_hover"
+        }
+      ],
+      "default": "click",
+      "visible_if": "{{ section.settings.desktop_menu != 'button' and section.settings.mega_width != 'side' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sp_header.actions_heading"
+    },
+    {
+      "type": "select",
+      "id": "action_style",
+      "label": "t:sp_header.action_style",
+      "options": [
+        {
+          "value": "icons",
+          "label": "t:sp_header.icons"
+        },
+        {
+          "value": "text",
+          "label": "t:sp_header.text"
+        }
+      ],
+      "default": "icons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "t:sp_header.show_search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "t:sp_header.show_account",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cart_label",
+      "label": "t:sp_header.cart_label",
+      "info": "t:sp_header.cart_label_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_country",
+      "label": "t:sp_header.show_country",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language",
+      "label": "t:sp_header.show_language",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:sp_header.extra_heading"
+    },
+    {
+      "type": "text",
+      "id": "utility_label",
+      "label": "t:sp_header.utility_label"
+    },
+    {
+      "type": "url",
+      "id": "utility_link",
+      "label": "t:sp_header.utility_link"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:sp_header.cta_label"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "t:sp_header.cta_link"
+    },
+    {
+      "type": "header",
+      "content": "t:sp_header.mobile_heading"
+    },
+    {
+      "type": "select",
+      "id": "mobile_menu",
+      "label": "t:sp_header.mobile_menu",
+      "info": "t:sp_header.mobile_menu_info",
+      "options": [
+        {
+          "value": "drawer",
+          "label": "t:sp_header.mobile_menu_drawer"
+        },
+        {
+          "value": "inline",
+          "label": "t:sp_header.mobile_menu_inline"
+        }
+      ],
+      "default": "drawer"
+    },
+    {
+      "type": "select",
+      "id": "mobile_logo_position",
+      "label": "t:sp_header.mobile_logo_position",
+      "options": [
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        }
+      ],
+      "default": "center",
+      "visible_if": "{{ section.settings.mobile_menu == 'drawer' }}"
+    },
+    {
+      "type": "select",
+      "id": "menu_trigger",
+      "label": "t:sp_header.menu_trigger",
+      "options": [
+        {
+          "value": "icon",
+          "label": "t:sp_header.icon"
+        },
+        {
+          "value": "text",
+          "label": "t:sp_header.text"
+        }
+      ],
+      "default": "icon",
+      "visible_if": "{{ section.settings.mobile_menu == 'drawer' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sp_header.drawer_heading"
+    },
+    {
+      "type": "select",
+      "id": "drawer_submenu",
+      "label": "t:sp_header.drawer_submenu",
+      "info": "t:sp_header.drawer_submenu_info",
+      "options": [
+        {
+          "value": "accordion",
+          "label": "t:sp_header.drawer_submenu_accordion"
+        },
+        {
+          "value": "panel",
+          "label": "t:sp_header.drawer_submenu_panel"
+        }
+      ],
+      "default": "accordion",
+      "visible_if": "{{ section.settings.mega_width != 'side' }}"
+    },
+    {
+      "type": "select",
+      "id": "drawer_style",
+      "label": "t:sp_header.drawer_style",
+      "options": [
+        {
+          "value": "side",
+          "label": "t:sp_header.drawer_style_side"
+        },
+        {
+          "value": "fullscreen",
+          "label": "t:sp_header.drawer_style_fullscreen"
+        }
+      ],
+      "default": "side",
+      "visible_if": "{{ section.settings.drawer_submenu == 'accordion' and section.settings.mega_width != 'side' }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sp_spacing.heading"
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "label": "t:sp_spacing.padding_y",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_y_mobile",
+      "label": "t:sp_spacing.padding_y_mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "menu_gap",
+      "label": "t:sp_spacing.menu_gap",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 20,
+      "visible_if": "{{ section.settings.desktop_menu != 'button' }}"
+    },
+    {
+      "type": "range",
+      "id": "actions_gap",
+      "label": "t:sp_spacing.actions_gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "floating_margin",
+      "label": "t:sp_spacing.floating_margin",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.header_style == 'floating' }}"
+    },
+    {
+      "type": "range",
+      "id": "mega_padding",
+      "label": "t:sp_spacing.mega_padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mega_gap",
+      "label": "t:sp_spacing.mega_gap",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "mega_menu",
+      "name": "t:sp_header.mega_menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "menu_item",
+          "label": "t:sp_header.menu_item",
+          "info": "t:sp_header.menu_item_info"
+        },
+        {
+          "type": "select",
+          "id": "layout",
+          "label": "t:sp_header.mega_layout",
+          "options": [
+            {
+              "value": "columns_promos",
+              "label": "t:sp_header.mega_layout_columns_promos"
+            },
+            {
+              "value": "columns",
+              "label": "t:sp_header.mega_layout_columns"
+            },
+            {
+              "value": "cards",
+              "label": "t:sp_header.mega_layout_cards"
+            }
+          ],
+          "default": "columns_promos"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_menu_list",
+          "label": "t:sp_header.show_menu_list",
+          "info": "t:sp_header.show_menu_list_info",
+          "default": false,
+          "visible_if": "{{ block.settings.layout != 'cards' }}"
+        },
+        {
+          "type": "range",
+          "id": "card_columns",
+          "label": "t:sp_header.card_columns",
+          "min": 2,
+          "max": 6,
+          "step": 1,
+          "default": 4,
+          "visible_if": "{{ block.settings.layout == 'cards' }}"
+        },
+        {
+          "type": "select",
+          "id": "card_ratio",
+          "label": "t:sp_header.card_ratio",
+          "options": [
+            {
+              "value": "square",
+              "label": "t:sp_header.ratio_square"
+            },
+            {
+              "value": "portrait",
+              "label": "t:sp_header.ratio_portrait"
+            },
+            {
+              "value": "landscape",
+              "label": "t:sp_header.ratio_landscape"
+            }
+          ],
+          "default": "portrait",
+          "visible_if": "{{ block.settings.layout == 'cards' }}"
+        },
+        {
+          "type": "header",
+          "content": "t:sp_header.promo_1",
+          "visible_if": "{{ block.settings.layout == 'columns_promos' }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "t:sp_header.promo_image",
+          "visible_if": "{{ block.settings.layout == 'columns_promos' }}"
+        },
+        {
+          "type": "text",
+          "id": "heading_1",
+          "label": "t:sp_header.promo_heading",
+          "visible_if": "{{ block.settings.layout == 'columns_promos' }}"
+        },
+        {
+          "type": "url",
+          "id": "link_1",
+          "label": "t:sp_header.promo_link",
+          "visible_if": "{{ block.settings.layout == 'columns_promos' }}"
+        },
+        {
+          "type": "header",
+          "content": "t:sp_header.promo_2",
+          "visible_if": "{{ block.settings.layout == 'columns_promos' }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "t:sp_header.promo_image",
+          "visible_if": "{{ block.settings.layout == 'columns_promos' }}"
+        },
+        {
+          "type": "text",
+          "id": "heading_2",
+          "label": "t:sp_header.promo_heading",
+          "visible_if": "{{ block.settings.layout == 'columns_promos' }}"
+        },
+        {
+          "type": "url",
+          "id": "link_2",
+          "label": "t:sp_header.promo_link",
+          "visible_if": "{{ block.settings.layout == 'columns_promos' }}"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sp_header.name"
+    },
+    {
+      "name": "t:sp_header.preset_logo_left",
+      "settings": {
+        "layout": "inline",
+        "desktop_menu": "inline",
+        "mobile_menu": "drawer",
+        "mega_width": "full",
+        "mega_open": "click"
+      }
+    },
+    {
+      "name": "t:sp_header.preset_menu_button",
+      "settings": {
+        "desktop_menu": "both",
+        "mega_width": "contained",
+        "mega_open": "click",
+        "mobile_menu": "drawer",
+        "drawer_style": "side"
+      }
+    },
+    {
+      "name": "t:sp_header.preset_menu_only",
+      "settings": {
+        "desktop_menu": "button",
+        "drawer_style": "fullscreen",
+        "mobile_menu": "drawer"
+      }
+    },
+    {
+      "name": "t:sp_header.preset_text_menu",
+      "settings": {
+        "layout": "inline",
+        "desktop_menu": "inline",
+        "mega_width": "overlay",
+        "mega_open": "click",
+        "mobile_menu": "inline"
+      }
+    }
+  ]
+}
+{% endschema %}

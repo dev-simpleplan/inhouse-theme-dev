@@ -1,0 +1,52 @@
+{% doc %}
+  Up to two promo images of a mega menu block. Only shown in the columns and promos layout.
+
+  @param {object} block - The mega menu block
+{% enddoc %}
+
+{% liquid
+  assign promo_images = block.settings.image_1 | default: block.settings.image_2
+%}
+
+{% if promo_images and block.settings.layout == 'columns_promos' %}
+  <ul class="sp-mega__promos" role="list">
+    {% for i in (1..2) %}
+      {% liquid
+        assign image_key = 'image_' | append: i
+        assign heading_key = 'heading_' | append: i
+        assign link_key = 'link_' | append: i
+        assign image = block.settings[image_key]
+        assign heading = block.settings[heading_key]
+        assign url = block.settings[link_key]
+      %}
+      {% if image %}
+        <li>
+          {% if url != blank %}
+            <a class="sp-mega__promo" href="{{ url }}">
+          {% else %}
+            <div class="sp-mega__promo">
+          {% endif %}
+          {% liquid
+            assign alt = image.alt
+            if heading != blank
+              assign alt = ''
+            endif
+          %}
+          {{
+            image
+            | image_url: width: 600
+            | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 990px) 15rem, 40vw', loading: 'lazy', alt: alt
+          }}
+          {% if heading != blank %}
+            <span>{{ heading | escape }}</span>
+          {% endif %}
+          {% if url != blank %}
+            </a>
+          {% else %}
+            </div>
+          {% endif %}
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+{% endif %}

@@ -1,0 +1,756 @@
+/* Section wrapper */
+.sp-header-section {
+  z-index: 20;
+}
+
+.sp-header-section:has(.sp-header--sticky) {
+  position: sticky;
+  top: 0;
+}
+
+/* Zero height lets the following section start underneath the header */
+.sp-header-section:has(.sp-header--overlay) {
+  height: 0;
+  align-content: start;
+}
+
+.sp-header {
+  display: block;
+  align-self: start;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.sp-header--overlay,
+.sp-header--floating {
+  background-color: transparent;
+}
+
+.sp-header--transparent.sp-header--overlay.is-scrolled {
+  background-color: var(--color-background);
+}
+
+.sp-header__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: 'start logo actions';
+  align-items: center;
+  column-gap: 0.75rem;
+  padding: var(--sp-pad-y-mobile) var(--page-margin);
+}
+
+.sp-header--mobile-left .sp-header__bar {
+  grid-template-columns: auto 1fr auto;
+}
+
+.sp-header--floating .sp-header__bar {
+  margin: var(--sp-floating-margin) var(--page-margin) 0;
+  padding-inline: 1rem;
+  border-radius: var(--style-border-radius-cards);
+  background-color: color-mix(in srgb, var(--color-background) 75%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.sp-header__start {
+  grid-area: start;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sp-header__logo {
+  grid-area: logo;
+}
+
+.sp-header__logo a {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sp-header__logo-image {
+  width: var(--sp-logo-width-mobile);
+}
+
+.sp-header__logo-text {
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight);
+  font-size: 1.5rem;
+}
+
+.sp-header__actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.sp-header .sp-header__desktop,
+.sp-header__nav {
+  display: none;
+}
+
+.sp-header__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  justify-content: center;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.sp-header__link::-webkit-details-marker {
+  display: none;
+}
+
+.sp-header--underline .sp-header__link:hover,
+.sp-header--underline .sp-header__link[aria-current='page'],
+.sp-header--underline .sp-header__link.is-active {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.sp-header--uppercase .sp-header__menu,
+.sp-header--uppercase .sp-header__drawer-menu {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sp-header__link--pill {
+  padding-inline: 1.25rem;
+  border-radius: 999px;
+  background-color: var(--color-button-background);
+  color: var(--color-button-label);
+}
+
+.sp-icon {
+  width: 1.375rem;
+  height: 1.375rem;
+  flex-shrink: 0;
+}
+
+.sp-icon--chevron {
+  width: 1rem;
+  height: 1rem;
+}
+
+.sp-header__count {
+  min-width: 1.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background-color: var(--color-button-background);
+  color: var(--color-button-label);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.sp-header__menu,
+.sp-header__submenu,
+.sp-header__subsubmenu,
+.sp-header__drawer ul {
+  padding: 0;
+  list-style: none;
+}
+
+.sp-header__dropdown {
+  position: relative;
+}
+
+.sp-header__submenu {
+  position: absolute;
+  top: 100%;
+  z-index: 1;
+  min-width: 14rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--style-border-radius-cards);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  text-align: start;
+}
+
+.sp-header__submenu {
+  inset-inline-start: 0;
+}
+
+.sp-header__submenu .sp-header__link {
+  justify-content: flex-start;
+}
+
+.sp-header__subsubmenu {
+  padding-inline-start: 0.75rem;
+  opacity: 0.8;
+}
+
+/* Mega menu: the panel spans the whole header bar */
+.sp-header__bar {
+  position: relative;
+}
+
+.sp-header__dropdown--mega {
+  position: static;
+}
+
+.sp-mega {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  z-index: 1;
+  display: flex;
+  gap: var(--sp-mega-gap);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: var(--sp-mega-padding) var(--page-margin);
+  border-block: 1px solid var(--color-border);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  text-align: start;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.sp-mega__main {
+  flex: 1;
+}
+
+.sp-mega ul {
+  padding: 0;
+  list-style: none;
+}
+
+.sp-mega__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 1.5rem;
+  margin-block-end: 1rem;
+}
+
+.sp-mega__title {
+  font-weight: bold;
+}
+
+.sp-mega .sp-header__link {
+  justify-content: flex-start;
+}
+
+.sp-mega__promos {
+  display: flex;
+  gap: 1rem;
+}
+
+.sp-mega__promos li {
+  width: 15rem;
+}
+
+.sp-mega__promo {
+  display: grid;
+  gap: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sp-mega__promo img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--style-border-radius-cards);
+}
+
+/* Contained panel: a card inset from the page edges */
+.sp-header--mega-contained .sp-mega {
+  inset-inline: var(--page-margin);
+  margin-block-start: 0.5rem;
+  padding-inline: var(--sp-mega-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--style-border-radius-cards);
+}
+
+/* Full screen panel below the header; --sp-header-bottom is set by the script when it opens */
+.sp-header--mega-fullscreen .sp-mega {
+  position: fixed;
+  top: var(--sp-header-bottom, 100%);
+  height: calc(100dvh - var(--sp-header-bottom, 0px));
+  max-height: none;
+}
+
+/* A blurred floating bar becomes the containing block, so position the panel against it */
+.sp-header--floating.sp-header--mega-fullscreen .sp-mega {
+  position: absolute;
+  top: 100%;
+}
+
+/* List and detail layout */
+.sp-mega__list {
+  flex: 0 0 14rem;
+  align-self: stretch;
+  padding-inline-end: var(--sp-mega-gap);
+  border-inline-end: 1px solid var(--color-border);
+}
+
+.sp-mega__list-link {
+  width: 100%;
+  border-radius: var(--style-border-radius-buttons);
+}
+
+.sp-mega__list-link.is-active {
+  background-color: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+  font-weight: bold;
+}
+
+/* Image cards layout */
+.sp-mega__cards {
+  display: grid;
+  grid-template-columns: repeat(var(--sp-card-columns, 4), minmax(0, 1fr));
+  gap: var(--sp-mega-gap);
+  margin-block-end: 1rem;
+}
+
+.sp-mega__card {
+  display: grid;
+  gap: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.sp-mega__card-media {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--sp-card-ratio, 4 / 5);
+  border-radius: var(--style-border-radius-cards);
+  background-color: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+}
+
+.sp-mega__card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-mega__card-title {
+  font-weight: bold;
+}
+
+.sp-mega__card:hover .sp-mega__card-title,
+.sp-mega__card[aria-current='page'] .sp-mega__card-title {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.sp-header__drawer .sp-mega__promos {
+  padding-block: 0.75rem;
+}
+
+.sp-header__drawer .sp-mega__promos li {
+  flex: 1;
+  padding: 0;
+}
+
+/* Chevron turns while a dropdown is open */
+.sp-header__dropdown[open] > summary .sp-icon--chevron {
+  rotate: 180deg;
+}
+
+/* Mobile drawer */
+.sp-header__drawer {
+  width: min(22rem, 90vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 auto 0 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.sp-header__drawer::backdrop {
+  background-color: rgb(0 0 0 / 40%);
+}
+
+.sp-header__drawer-inner {
+  padding: 0.75rem 1.25rem 2rem;
+}
+
+.sp-header__drawer .sp-header__link {
+  justify-content: flex-start;
+}
+
+.sp-header__drawer-menu summary {
+  display: flex;
+  justify-content: space-between;
+}
+
+.sp-header__drawer-menu li {
+  border-block-end: 1px solid var(--color-border);
+}
+
+.sp-header__drawer-menu li li {
+  padding-inline-start: 0.75rem;
+  border: 0;
+}
+
+.sp-header__drawer-menu .sp-header__link {
+  width: 100%;
+}
+
+.sp-header__drawer details[open] > summary .sp-icon--chevron {
+  rotate: 180deg;
+}
+
+.sp-header__drawer-extra {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-block-start: 1.5rem;
+}
+
+/* Full screen drawer, the same on every screen size */
+.sp-header__drawer--fullscreen {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.sp-header__drawer--fullscreen .sp-header__drawer-inner {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding-block-start: 1.5rem;
+}
+
+.sp-header__drawer--fullscreen .sp-header__close {
+  margin-inline-start: auto;
+}
+
+.sp-header__drawer--fullscreen .sp-header__drawer-menu > li > .sp-header__link,
+.sp-header__drawer--fullscreen .sp-header__drawer-menu > li > details > summary {
+  min-height: 3.5rem;
+  font-size: 1.75rem;
+}
+
+.sp-header__drawer .sp-localization__panel {
+  position: static;
+}
+
+/* Text menu in the header on small screens: logo left, links in the middle, actions right */
+/* Drawer with side panels: the dialog covers the screen, the sheet and panel sit side by side */
+.sp-header__drawer--panels {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.sp-header__drawer--panels[open] {
+  display: flex;
+  align-items: stretch;
+}
+
+.sp-header__drawer--panels::backdrop {
+  background-color: rgb(0 0 0 / 25%);
+  backdrop-filter: blur(8px);
+}
+
+.sp-drawer__sheet,
+.sp-drawer__panel {
+  width: min(25rem, 100vw);
+  height: 100dvh;
+  overflow-y: auto;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.sp-drawer__panel[hidden] {
+  display: none;
+}
+
+.sp-drawer__panel {
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.sp-drawer__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.sp-drawer__top .sp-header__logo-image {
+  width: min(var(--sp-logo-width-mobile), 8rem);
+}
+
+.sp-drawer__title {
+  font-size: 1.125rem;
+}
+
+.sp-drawer__list,
+.sp-drawer__groups,
+.sp-drawer__groups ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-drawer__nav,
+.sp-drawer__body {
+  padding: 1.5rem 1rem;
+}
+
+.sp-drawer__link {
+  width: 100%;
+  justify-content: space-between;
+  padding-inline: 0.875rem;
+  border-radius: var(--style-border-radius-buttons);
+}
+
+.sp-drawer__link .sp-icon--chevron {
+  rotate: -90deg;
+}
+
+.sp-drawer__back .sp-icon--chevron {
+  rotate: 90deg;
+}
+
+.sp-drawer__sheet.has-panel .sp-drawer__link {
+  opacity: 0.55;
+}
+
+.sp-drawer__sheet.has-panel .sp-drawer__link.is-active {
+  opacity: 1;
+  background-color: color-mix(in srgb, var(--color-foreground) 8%, transparent);
+}
+
+.sp-drawer__sheet.has-panel .sp-drawer__link.is-active .sp-icon--chevron {
+  rotate: 90deg;
+}
+
+.sp-drawer__sheet .sp-header__drawer-extra {
+  padding: 0 1.75rem 2rem;
+}
+
+.sp-drawer__group {
+  padding-block: 1.25rem;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.sp-drawer__group:first-child {
+  padding-block-start: 0;
+}
+
+.sp-drawer__heading {
+  font-weight: bold;
+}
+
+.sp-drawer__panel .sp-header__link {
+  justify-content: flex-start;
+  padding-inline: 0.5rem;
+}
+
+.sp-drawer__panel .sp-mega__promos {
+  flex-direction: column;
+  padding-block: 1rem;
+}
+
+.sp-drawer__panel .sp-mega__promos li {
+  width: auto;
+}
+
+.sp-drawer__panel .sp-mega__cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media screen and (max-width: 749.98px) {
+  /* On small screens the panel covers the sheet */
+  .sp-drawer__panel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+  }
+}
+
+@media screen and (max-width: 989.98px) {
+  .sp-header--mobile-menu-inline .sp-header__bar {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'logo nav actions';
+  }
+
+  .sp-header--mobile-menu-inline .sp-header__start {
+    display: contents;
+  }
+
+  .sp-header--mobile-menu-inline .sp-header__toggle {
+    display: none;
+  }
+
+  .sp-header--mobile-menu-inline .sp-header__nav {
+    display: block;
+    grid-area: nav;
+  }
+
+  .sp-header--mobile-menu-inline .sp-header__menu {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.25rem;
+  }
+
+  .sp-header--mobile-menu-inline .sp-header__menu .sp-header__link {
+    min-width: 0;
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  /* Panels span the header instead of hanging under a small link */
+  .sp-header--mobile-menu-inline .sp-header__dropdown {
+    position: static;
+  }
+
+  .sp-header--mobile-menu-inline .sp-header__submenu {
+    inset-inline: 0;
+    border-radius: 0;
+  }
+
+  .sp-header--mobile-menu-inline .sp-mega {
+    flex-direction: column;
+  }
+
+  .sp-header--mobile-menu-inline .sp-mega__list {
+    display: none;
+  }
+
+  .sp-header--mobile-menu-inline .sp-mega__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sp-header--mobile-menu-inline .sp-mega__promos li {
+    flex: 1;
+    width: auto;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .sp-header__logo-image {
+    width: var(--sp-logo-width);
+  }
+
+  .sp-header div.sp-header__desktop {
+    display: block;
+  }
+
+  .sp-header a.sp-header__desktop {
+    display: inline-flex;
+  }
+
+  .sp-header__nav {
+    display: block;
+  }
+
+  .sp-header__menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--sp-menu-gap);
+  }
+
+  .sp-header__bar {
+    padding-block: var(--sp-pad-y);
+  }
+
+  .sp-header__actions {
+    gap: var(--sp-actions-gap);
+  }
+
+  .sp-header__toggle {
+    display: none;
+  }
+
+  .sp-header--menu-both .sp-header__toggle,
+  .sp-header--menu-button .sp-header__toggle {
+    display: inline-flex;
+  }
+
+  /* Menu gets its own grid area in layouts that start with the logo */
+  .sp-header--stacked .sp-header__start,
+  .sp-header--inline .sp-header__start,
+  .sp-header--center_menu .sp-header__start {
+    display: contents;
+  }
+
+  .sp-header--stacked .sp-header__nav,
+  .sp-header--inline .sp-header__nav,
+  .sp-header--center_menu .sp-header__nav {
+    grid-area: nav;
+  }
+
+  .sp-header--stacked .sp-header__bar {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'logo actions'
+      'nav nav';
+  }
+
+  .sp-header--inline .sp-header__bar {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: 'logo nav actions';
+  }
+
+  .sp-header--inline .sp-header__menu {
+    justify-content: flex-end;
+  }
+
+  .sp-header--center_menu .sp-header__bar {
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: 'logo nav actions';
+  }
+
+  .sp-header--logo_center .sp-header__bar,
+  .sp-header--minimal .sp-header__bar {
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: 'start logo actions';
+  }
+
+  /* Links live in the drawer only; the text menu above is for small screens */
+  .sp-header--menu-button .sp-header__nav {
+    display: none;
+  }
+
+  /* Small card hanging under the link that opened it */
+  .sp-header--mega-overlay .sp-header__dropdown--mega {
+    position: relative;
+  }
+
+  .sp-header--mega-overlay .sp-mega {
+    inset-inline: 0 auto;
+    width: max-content;
+    min-width: 14rem;
+    max-width: min(56rem, calc(100vw - 2 * var(--page-margin)));
+    padding-inline: var(--sp-mega-padding);
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-cards);
+    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 12%);
+  }
+
+  .sp-header--mega-overlay .sp-mega.is-end {
+    inset-inline: auto 0;
+  }
+
+  .sp-header--mega-overlay .sp-mega__columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem var(--sp-mega-gap);
+  }
+}

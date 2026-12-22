@@ -1,0 +1,307 @@
+{{ 'sp-footer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sp-footer.js' | asset_url }}" defer></script>
+
+{% liquid
+  assign s = section.settings
+  assign feature_count = section.blocks | where: 'type', 'feature' | size
+%}
+
+{% capture bottom_bar %}
+    <div class="sp-footer__bottom{% if s.show_divider == false %} sp-footer__bottom--plain{% endif %}">
+      {% assign localization_id = 'SpLocaleFooter-' | append: section.id %}
+      {% render 'sp-localization', id: localization_id, show_country: s.show_country, show_language: s.show_language %}
+
+      <p>
+        &copy; {{ 'now' | date: '%Y' }} <a href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
+        {% if s.show_powered_by %}<span>{{ powered_by_link }}</span>{% endif %}
+      </p>
+
+      {% if s.bottom_menu.links.size > 0 %}
+        <ul class="sp-footer__legal" role="list">
+          {% for link in s.bottom_menu.links %}
+            <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if s.show_payment_icons %}
+        <ul class="sp-footer__payment" role="list">
+          {% for type in shop.enabled_payment_types %}
+            <li>{{ type | payment_type_svg_tag }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+{% endcapture %}
+
+{% capture wordmark_content %}
+  {% if s.wordmark_image %}
+    {{ s.wordmark_image | image_url: width: 2000 | image_tag: widths: '600, 1000, 1400, 2000', sizes: '100vw', loading: 'lazy', alt: '' }}
+  {% else %}
+    <span style="--sp-characters: {{ shop.name | size | at_least: 1 }};">{{ shop.name | escape }}</span>
+  {% endif %}
+{% endcapture %}
+
+{% capture wordmark %}
+  {% if s.wordmark_position != 'none' %}
+    {% if s.wordmark_scroll %}
+      <div class="sp-footer__marquee">
+        <div class="sp-footer__track" aria-hidden="true">
+          <div class="sp-footer__wordmark">{{ wordmark_content }}</div>
+          <div class="sp-footer__wordmark">{{ wordmark_content }}</div>
+        </div>
+        <button type="button" class="sp-footer__pause" data-sp-toggle>
+          <span class="sp-footer__when-playing">
+            {% render 'sp-icon', name: 'pause' %}
+            <span class="sp-visually-hidden">{{ 'announcement.pause' | t }}</span>
+          </span>
+          <span class="sp-footer__when-paused">
+            {% render 'sp-icon', name: 'play' %}
+            <span class="sp-visually-hidden">{{ 'announcement.play' | t }}</span>
+          </span>
+        </button>
+      </div>
+    {% else %}
+      <div class="sp-footer__wordmark" aria-hidden="true">{{ wordmark_content }}</div>
+    {% endif %}
+  {% endif %}
+{% endcapture %}
+
+<sp-footer
+  class="sp-footer full-width{% if s.card %} sp-footer--card{% else %} sp-color-{{ s.color_scheme }}{% endif %} sp-footer--{{ s.layout }} sp-footer--{{ s.email_style }}{% if s.edge == 'wavy' and s.card == false %} sp-footer--wavy{% endif %}"
+  data-accordion="{{ s.mobile_accordion }}"
+  style="--sp-pad-top: {{ s.padding_top }}px; --sp-pad-top-mobile: {{ s.padding_top_mobile }}px; --sp-pad-bottom: {{ s.padding_bottom }}px; --sp-margin-top: {{ s.margin_top }}px; --sp-margin-top-mobile: {{ s.margin_top_mobile }}px; --sp-rows-gap: {{ s.rows_gap }}px; --sp-columns-gap: {{ s.columns_gap }}px; --sp-bottom-gap: {{ s.bottom_gap }}px;"
+>
+  <footer class="sp-footer__inner{% if s.card %} sp-color-{{ s.color_scheme }}{% endif %}">
+    {% if s.wordmark_position == 'top' %}{{ wordmark }}{% endif %}
+
+    {% if feature_count > 0 %}
+      <div class="sp-footer__features">
+        {% for block in section.blocks %}
+          {% if block.type == 'feature' %}{% render 'sp-footer-block', block: block %}{% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% case s.layout %}
+      {% when 'image_split' %}
+        <div class="sp-footer__media-split">
+          <div class="sp-footer__media">
+            {% if s.image %}
+              {{ s.image | image_url: width: 1600 | image_tag: widths: '500, 750, 1000, 1300, 1600', sizes: '(min-width: 990px) 50vw, 100vw', loading: 'lazy' }}
+            {% else %}
+              {{ 'lifestyle-1' | placeholder_svg_tag }}
+            {% endif %}
+          </div>
+          <div class="sp-footer__panel">
+            {% for block in section.blocks %}
+              {% if block.type == 'brand' or block.type == 'newsletter' %}{% render 'sp-footer-block', block: block %}{% endif %}
+            {% endfor %}
+            <div class="sp-footer__columns">
+              {% for block in section.blocks %}
+                {% if block.type == 'menu' or block.type == 'text' %}{% render 'sp-footer-block', block: block %}{% endif %}
+              {% endfor %}
+            </div>
+            {{ bottom_bar }}
+          </div>
+        </div>
+
+      {% when 'brand_left' %}
+        <div class="sp-footer__split">
+          <div class="sp-footer__aside">
+            {% for block in section.blocks %}
+              {% if block.type == 'brand' or block.type == 'newsletter' %}{% render 'sp-footer-block', block: block %}{% endif %}
+            {% endfor %}
+          </div>
+          <div class="sp-footer__columns">
+            {% for block in section.blocks %}
+              {% if block.type == 'menu' or block.type == 'text' %}{% render 'sp-footer-block', block: block %}{% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+      {% when 'newsletter_top' %}
+        <div class="sp-footer__lead">
+          {% for block in section.blocks %}
+            {% if block.type == 'newsletter' %}{% render 'sp-footer-block', block: block %}{% endif %}
+          {% endfor %}
+        </div>
+        <div class="sp-footer__columns">
+          {% for block in section.blocks %}
+            {% unless block.type == 'newsletter' or block.type == 'feature' %}{% render 'sp-footer-block', block: block %}{% endunless %}
+          {% endfor %}
+        </div>
+
+      {% else %}
+        <div class="sp-footer__columns">
+          {% for block in section.blocks %}
+            {% unless block.type == 'feature' %}{% render 'sp-footer-block', block: block %}{% endunless %}
+          {% endfor %}
+        </div>
+    {% endcase %}
+
+    {% if s.wordmark_position == 'middle' %}{{ wordmark }}{% endif %}
+
+    {% unless s.layout == 'image_split' %}{{ bottom_bar }}{% endunless %}
+
+    {% if s.wordmark_position == 'bottom' %}{{ wordmark }}{% endif %}
+  </footer>
+</sp-footer>
+
+{% schema %}
+{
+  "name": "t:sp_footer.name",
+  "class": "sp-footer-section",
+  "enabled_on": { "groups": ["footer"] },
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sp_footer.layout",
+      "options": [
+        { "value": "columns", "label": "t:sp_footer.layout_columns" },
+        { "value": "brand_left", "label": "t:sp_footer.layout_brand_left" },
+        { "value": "newsletter_top", "label": "t:sp_footer.layout_newsletter_top" },
+        { "value": "image_split", "label": "t:sp_footer.layout_image_split" }
+      ],
+      "default": "columns"
+    },
+    { "type": "image_picker", "id": "image", "label": "t:sp_footer.side_image", "visible_if": "{{ section.settings.layout == 'image_split' }}" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sp_header.color_scheme", "default": "scheme-2" },
+    { "type": "checkbox", "id": "card", "label": "t:sp_footer.card", "default": false },
+    {
+      "type": "select",
+      "id": "edge",
+      "label": "t:sp_footer.edge",
+      "options": [
+        { "value": "straight", "label": "t:sp_footer.straight" },
+        { "value": "wavy", "label": "t:sp_footer.wavy" }
+      ],
+      "default": "straight"
+    },
+    {
+      "type": "select",
+      "id": "email_style",
+      "label": "t:sp_footer.email_style",
+      "options": [
+        { "value": "underline", "label": "t:sp_footer.underline" },
+        { "value": "rounded", "label": "t:sp_footer.rounded" },
+        { "value": "pill", "label": "t:sp_footer.pill" }
+      ],
+      "default": "rounded"
+    },
+    { "type": "checkbox", "id": "mobile_accordion", "label": "t:sp_footer.mobile_accordion", "default": false },
+
+    { "type": "header", "content": "t:sp_footer.wordmark" },
+    {
+      "type": "select",
+      "id": "wordmark_position",
+      "label": "t:sp_footer.position",
+      "options": [
+        { "value": "none", "label": "t:sp_footer.none" },
+        { "value": "top", "label": "t:sp_footer.top" },
+        { "value": "middle", "label": "t:sp_footer.middle" },
+        { "value": "bottom", "label": "t:sp_footer.bottom" }
+      ],
+      "default": "none"
+    },
+    { "type": "image_picker", "id": "wordmark_image", "label": "t:sp_footer.wordmark_image", "info": "t:sp_footer.wordmark_info" },
+    { "type": "checkbox", "id": "wordmark_scroll", "label": "t:sp_footer.wordmark_scroll", "default": false },
+
+    {"type": "header", "content": "t:sp_spacing.heading"},
+    {"type": "range", "id": "padding_top", "label": "t:sp_spacing.padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64},
+    {"type": "range", "id": "padding_top_mobile", "label": "t:sp_spacing.padding_top_mobile", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40},
+    {"type": "range", "id": "padding_bottom", "label": "t:sp_spacing.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 24},
+    {"type": "range", "id": "margin_top", "label": "t:sp_spacing.margin_top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64},
+    {"type": "range", "id": "margin_top_mobile", "label": "t:sp_spacing.margin_top_mobile", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 40},
+    {"type": "range", "id": "rows_gap", "label": "t:sp_spacing.rows_gap", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 40},
+    {"type": "range", "id": "columns_gap", "label": "t:sp_spacing.columns_gap", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 32},
+    {"type": "range", "id": "bottom_gap", "label": "t:sp_spacing.bottom_gap", "min": 0, "max": 60, "step": 2, "unit": "px", "default": 16},
+    { "type": "header", "content": "t:sp_footer.bottom_bar" },
+    { "type": "link_list", "id": "bottom_menu", "label": "t:labels.menu" },
+    { "type": "checkbox", "id": "show_divider", "label": "t:sp_footer.show_divider", "default": true },
+    { "type": "checkbox", "id": "show_powered_by", "label": "t:sp_footer.powered_by", "default": true },
+    { "type": "checkbox", "id": "show_payment_icons", "label": "t:labels.show_payment_icons", "default": true },
+    { "type": "checkbox", "id": "show_country", "label": "t:sp_header.show_country", "default": false },
+    { "type": "checkbox", "id": "show_language", "label": "t:sp_header.show_language", "default": false }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "t:sp_footer.menu_column",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "t:sp_header.promo_heading", "info": "t:sp_footer.menu_heading_info" },
+        { "type": "link_list", "id": "menu", "label": "t:labels.menu", "default": "footer" },
+        { "type": "checkbox", "id": "show_heading", "label": "t:sp_footer.show_heading", "default": true }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "t:sp_footer.text_column",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "t:sp_header.promo_heading" },
+        { "type": "richtext", "id": "text", "label": "t:labels.text" }
+      ]
+    },
+    {
+      "type": "brand",
+      "name": "t:sp_footer.brand",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_logo", "label": "t:sp_footer.show_logo", "default": true },
+        { "type": "image_picker", "id": "logo", "label": "t:sp_header.logo" },
+        { "type": "text", "id": "tagline", "label": "t:sp_footer.tagline" },
+        { "type": "richtext", "id": "description", "label": "t:sp_footer.description" },
+        { "type": "checkbox", "id": "show_social", "label": "t:sp_footer.show_social", "default": true }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "t:sp_footer.newsletter",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "t:sp_header.promo_heading" },
+        { "type": "checkbox", "id": "full_width", "label": "t:sp_footer.full_width", "default": false },
+        {"type": "range", "id": "field_gap", "label": "t:sp_spacing.field_gap", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 12},
+        { "type": "checkbox", "id": "large_heading", "label": "t:sp_footer.large_heading", "default": false },
+        { "type": "richtext", "id": "text", "label": "t:labels.text" },
+        {
+          "type": "select",
+          "id": "field_layout",
+          "label": "t:sp_footer.field_layout",
+          "options": [
+            { "value": "inside", "label": "t:sp_footer.button_inside" },
+            { "value": "separate", "label": "t:sp_footer.button_separate" }
+          ],
+          "default": "inside"
+        },
+        {
+          "type": "select",
+          "id": "button_content",
+          "label": "t:sp_footer.button_content",
+          "options": [
+            { "value": "text", "label": "t:sp_header.text" },
+            { "value": "arrow", "label": "t:sp_footer.arrow" }
+          ],
+          "default": "text"
+        },
+        { "type": "text", "id": "button_label", "label": "t:sp_header.cta_label" },
+        { "type": "checkbox", "id": "button_shadow", "label": "t:sp_footer.button_shadow", "default": false }
+      ]
+    },
+    {
+      "type": "feature",
+      "name": "t:sp_footer.feature",
+      "settings": [
+        { "type": "image_picker", "id": "icon", "label": "t:sp_footer.icon" },
+        { "type": "text", "id": "heading", "label": "t:sp_header.promo_heading" },
+        { "type": "text", "id": "text", "label": "t:labels.text" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "t:sp_footer.name", "blocks": [{ "type": "brand" }, { "type": "menu" }, { "type": "newsletter" }] }
+  ]
+}
+{% endschema %}
