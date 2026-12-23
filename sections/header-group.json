@@ -16,8 +16,8 @@
       "settings": {
         "desktop_menu": "inline",
         "layout": "logo_center",
-        "header_style": "solid",
-        "color_scheme": "",
+        "header_style": "transparent",
+        "color_scheme": "scheme-3",
         "sticky": true,
         "logo": "shopify://shop_images/Elegant_Blue_Onesalt_Wordmark.png",
         "logo_width": 120,
