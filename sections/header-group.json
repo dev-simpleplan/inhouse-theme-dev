@@ -13,7 +13,44 @@
   "sections": {
     "header": {
       "type": "sp-header",
-      "settings": {}
+      "settings": {
+        "desktop_menu": "inline",
+        "layout": "logo_center",
+        "header_style": "solid",
+        "color_scheme": "",
+        "sticky": true,
+        "logo": "shopify://shop_images/Elegant_Blue_Onesalt_Wordmark.png",
+        "logo_width": 120,
+        "logo_width_mobile": 100,
+        "menu": "main-menu",
+        "uppercase": false,
+        "underline": false,
+        "first_item_button": false,
+        "mega_width": "full",
+        "mega_open": "click",
+        "action_style": "icons",
+        "show_search": true,
+        "show_account": true,
+        "cart_label": "",
+        "show_country": false,
+        "show_language": false,
+        "utility_label": "",
+        "utility_link": "",
+        "cta_label": "",
+        "cta_link": "",
+        "mobile_menu": "drawer",
+        "mobile_logo_position": "center",
+        "menu_trigger": "icon",
+        "drawer_submenu": "accordion",
+        "drawer_style": "side",
+        "padding_y": 10,
+        "padding_y_mobile": 10,
+        "menu_gap": 6,
+        "actions_gap": 0,
+        "floating_margin": 12,
+        "mega_padding": 24,
+        "mega_gap": 32
+      }
     }
   },
   "order": [

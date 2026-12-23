@@ -9,38 +9,41 @@
  */
 {
   "current": {
+    "type_heading_font": "sans_serif_n4",
+    "type_primary_font": "system_ui_n4",
+    "content_for_index": [],
     "color_schemes": {
       "scheme-1": {
         "settings": {
-          "background": "#FFFFFF",
-          "foreground": "#1F1F1F",
-          "accent": "#1F1F1F",
-          "border": "#E2E2E2",
-          "button_background": "#1F1F1F",
-          "button_label": "#FFFFFF",
-          "secondary_button_label": "#1F1F1F"
+          "background": "#ffffff",
+          "foreground": "#1f1f1f",
+          "accent": "#1f1f1f",
+          "border": "#e2e2e2",
+          "button_background": "#1f1f1f",
+          "button_label": "#ffffff",
+          "secondary_button_label": "#1f1f1f"
         }
       },
       "scheme-2": {
         "settings": {
-          "background": "#F5F3EE",
-          "foreground": "#1F1F1F",
-          "accent": "#1F1F1F",
-          "border": "#DEDAD0",
-          "button_background": "#1F1F1F",
-          "button_label": "#FFFFFF",
-          "secondary_button_label": "#1F1F1F"
+          "background": "#f5f3ee",
+          "foreground": "#1f1f1f",
+          "accent": "#1f1f1f",
+          "border": "#dedad0",
+          "button_background": "#1f1f1f",
+          "button_label": "#ffffff",
+          "secondary_button_label": "#1f1f1f"
         }
       },
       "scheme-3": {
         "settings": {
-          "background": "#1F1F1F",
-          "foreground": "#FFFFFF",
-          "accent": "#FFFFFF",
+          "background": "#1f1f1f",
+          "foreground": "#ffffff",
+          "accent": "#ffffff",
           "border": "#444444",
-          "button_background": "#FFFFFF",
-          "button_label": "#1F1F1F",
-          "secondary_button_label": "#FFFFFF"
+          "button_background": "#ffffff",
+          "button_label": "#1f1f1f",
+          "secondary_button_label": "#ffffff"
         }
       }
     }
