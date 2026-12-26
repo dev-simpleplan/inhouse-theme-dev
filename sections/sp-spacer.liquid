@@ -1,0 +1,42 @@
+{% liquid
+  assign s = section.settings
+%}
+
+<div
+  class="sp-spacer full-width{% if s.show_background %} sp-color-{{ s.color_scheme }}{% endif %}"
+  style="--sp-spacer-height: {{ s.height_mobile }}px; --sp-spacer-height-desktop: {{ s.height_desktop }}px;"
+  aria-hidden="true"
+></div>
+
+{% stylesheet %}
+  .sp-spacer {
+    height: var(--sp-spacer-height);
+  }
+
+  .sp-spacer[class*='sp-color-'] {
+    background-color: var(--color-background);
+  }
+
+  @media screen and (min-width: 750px) {
+    .sp-spacer {
+      height: var(--sp-spacer-height-desktop);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sp_spacer.name",
+  "tag": "div",
+  "class": "sp-spacer-section",
+  "settings": [
+    { "type": "range", "id": "height_desktop", "label": "t:sp_spacer.height_desktop", "min": 0, "max": 300, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "height_mobile", "label": "t:sp_spacer.height_mobile", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 32 },
+    { "type": "checkbox", "id": "show_background", "label": "t:sp_spacer.show_background", "info": "t:sp_spacer.show_background_info", "default": false },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sp_header.color_scheme", "default": "scheme-1", "visible_if": "{{ section.settings.show_background }}" }
+  ],
+  "presets": [
+    { "name": "t:sp_spacer.name" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,297 @@
+{{ 'sp-best-sellers.css' | asset_url | stylesheet_tag }}
+
+{% if section.settings.layout != 'grid' %}
+  <script src="{{ 'sp-slider.js' | asset_url }}" defer></script>
+{% endif %}
+{% if section.blocks.size > 1 %}
+  <script src="{{ 'sp-tabs.js' | asset_url }}" defer></script>
+{% endif %}
+
+{% liquid
+  assign s = section.settings
+  assign is_arc = false
+  if s.layout == 'arc'
+    assign is_arc = true
+  endif
+  assign cols = s.columns_desktop
+  if s.layout == 'side_heading'
+    assign cols = s.columns_desktop | at_most: 3
+  endif
+  assign has_header = false
+  if s.eyebrow != blank or s.heading != blank or s.description != blank or s.button_label != blank
+    assign has_header = true
+  endif
+  assign first_collection = s.collection
+  if first_collection == blank
+    assign first_collection = section.blocks.first.settings.collection
+  endif
+  assign button_url = s.button_link | default: first_collection.url
+  assign slider_label = s.heading | default: 'best_sellers.slider_label' | t
+  assign has_tabs = false
+  if section.blocks.size > 1
+    assign has_tabs = true
+  endif
+%}
+
+<div
+  class="sp-best full-width sp-color-{{ s.color_scheme }} sp-best--{{ s.layout }} sp-best--align-{{ s.content_alignment }}"
+  style="--sp-best-cols: {{ cols }}; --sp-best-cols-mobile: {{ s.columns_mobile }}; --sp-best-gap: {{ s.gap }}px; --sp-best-gap-mobile: {{ s.gap | at_most: 24 }}px; --sp-best-pad-top: {{ s.padding_top }}px; --sp-best-pad-bottom: {{ s.padding_bottom }}px; --sp-best-pad-top-mobile: {{ s.padding_top | times: 0.6 | round }}px; --sp-best-pad-bottom-mobile: {{ s.padding_bottom | times: 0.6 | round }}px;"
+>
+  <div class="sp-best__inner{% if s.container_width == 'full' %} sp-best__inner--full{% endif %}">
+    {% if has_header %}
+      <header class="sp-best__header">
+        {% if s.eyebrow != blank %}<p class="sp-best__eyebrow">{{ s.eyebrow | escape }}</p>{% endif %}
+        {% if s.heading != blank %}
+          <{{ s.heading_tag }} class="sp-best__heading sp-heading--{{ s.heading_size }}">{{ s.heading | escape }}</{{ s.heading_tag }}>
+        {% endif %}
+        {% if s.description != blank %}<div class="sp-best__description">{{ s.description }}</div>{% endif %}
+        {% unless is_arc %}
+          {% render 'sp-button', label: s.button_label, url: button_url, style: 'secondary' %}
+        {% endunless %}
+      </header>
+    {% endif %}
+
+    <div class="sp-best__content">
+      {% if has_tabs %}
+        <sp-tabs class="sp-best__tabs-wrap">
+          <div class="sp-best__tabs" role="tablist" aria-label="{{ slider_label | escape }}">
+            {% for block in section.blocks %}
+              {% liquid
+                assign tab_label = block.settings.label | default: block.settings.collection.title
+                if tab_label == blank
+                  assign tab_label = 'best_sellers.tab_default' | t
+                endif
+              %}
+              <button
+                type="button"
+                class="sp-best__tab"
+                role="tab"
+                id="{{ section.id }}-tab-{{ forloop.index }}"
+                aria-controls="{{ section.id }}-panel-{{ forloop.index }}"
+                aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                {% unless forloop.first %}tabindex="-1"{% endunless %}
+                {{ block.shopify_attributes }}
+              >{{ tab_label | escape }}</button>
+            {% endfor %}
+          </div>
+          {% for block in section.blocks %}
+            {% assign panel_label = block.settings.label | default: slider_label %}
+            <div
+              class="sp-best__panel"
+              role="tabpanel"
+              id="{{ section.id }}-panel-{{ forloop.index }}"
+              aria-labelledby="{{ section.id }}-tab-{{ forloop.index }}"
+              {% unless forloop.first %}hidden{% endunless %}
+            >
+              {% render 'sp-best-panel', s: s, collection: block.settings.collection, button_url: button_url, aria_label: panel_label %}
+            </div>
+          {% endfor %}
+        </sp-tabs>
+      {% else %}
+        {% assign single = s.collection %}
+        {% if section.blocks.size == 1 %}{% assign single = section.blocks.first.settings.collection %}{% endif %}
+        {% render 'sp-best-panel', s: s, collection: single, button_url: button_url, aria_label: slider_label %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sp_best.name",
+  "tag": "section",
+  "class": "sp-best-section",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "header", "content": "t:sp_best.heading_group" },
+    { "type": "text", "id": "eyebrow", "label": "t:sp_best.eyebrow" },
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Best sellers" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:sp_best.heading_tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
+      ],
+      "default": "h2",
+      "info": "t:sp_best.heading_tag_info"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sp_best.heading_size",
+      "options": [
+        { "value": "small", "label": "t:options.size.small" },
+        { "value": "medium", "label": "t:options.size.medium" },
+        { "value": "large", "label": "t:options.size.large" }
+      ],
+      "default": "medium"
+    },
+    { "type": "richtext", "id": "description", "label": "t:labels.text" },
+    { "type": "text", "id": "button_label", "label": "t:sp_best.button_label", "default": "View all" },
+    { "type": "url", "id": "button_link", "label": "t:sp_best.button_link", "info": "t:sp_best.button_link_info" },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "t:sp_best.content_alignment",
+      "options": [
+        { "value": "start", "label": "t:sp_best.align_start" },
+        { "value": "center", "label": "t:sp_best.align_center" },
+        { "value": "end", "label": "t:sp_best.align_end" }
+      ],
+      "default": "start"
+    },
+
+    { "type": "header", "content": "t:sp_best.products_group" },
+    { "type": "collection", "id": "collection", "label": "t:sp_best.collection", "info": "t:sp_best.collection_info" },
+    { "type": "range", "id": "products_count", "label": "t:sp_best.products_count", "min": 2, "max": 16, "step": 1, "default": 8 },
+
+    { "type": "header", "content": "t:sp_best.layout_group" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sp_best.layout",
+      "options": [
+        { "value": "grid", "label": "t:sp_best.layout_grid" },
+        { "value": "slider", "label": "t:sp_best.layout_slider" },
+        { "value": "side_heading", "label": "t:sp_best.layout_side_heading" },
+        { "value": "spotlight", "label": "t:sp_best.layout_spotlight" },
+        { "value": "arc", "label": "t:sp_best.layout_arc" }
+      ],
+      "default": "grid",
+      "info": "t:sp_best.layout_info"
+    },
+    { "type": "range", "id": "columns_desktop", "label": "t:sp_best.columns_desktop", "min": 2, "max": 5, "step": 1, "default": 4 },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:sp_best.columns_mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "1.5", "label": "t:sp_best.columns_peek" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    { "type": "range", "id": "gap", "label": "t:sp_best.gap", "min": 8, "max": 64, "step": 4, "unit": "px", "default": 24 },
+    { "type": "checkbox", "id": "show_arrows", "label": "t:sp_best.show_arrows", "default": true, "visible_if": "{{ section.settings.layout != 'grid' }}" },
+    { "type": "checkbox", "id": "loop", "label": "t:sp_best.loop", "info": "t:sp_best.loop_info", "default": false, "visible_if": "{{ section.settings.layout != 'grid' }}" },
+    {
+      "type": "select",
+      "id": "arrows_position",
+      "label": "t:sp_best.arrows_position",
+      "options": [
+        { "value": "overlay", "label": "t:sp_best.arrows_overlay" },
+        { "value": "below", "label": "t:sp_best.arrows_below" }
+      ],
+      "default": "overlay",
+      "info": "t:sp_best.arrows_info",
+      "visible_if": "{{ section.settings.layout == 'slider' }}"
+    },
+
+    { "type": "header", "content": "t:sp_best.card_group" },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:sp_best.image_ratio",
+      "options": [
+        { "value": "portrait", "label": "t:sp_best.ratio_portrait" },
+        { "value": "square", "label": "t:sp_best.ratio_square" },
+        { "value": "natural", "label": "t:sp_best.ratio_natural" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "select",
+      "id": "card_align",
+      "label": "t:sp_best.card_align",
+      "options": [
+        { "value": "start", "label": "t:sp_best.align_start" },
+        { "value": "center", "label": "t:sp_best.align_center" }
+      ],
+      "default": "start"
+    },
+    { "type": "checkbox", "id": "show_vendor", "label": "t:sp_best.show_vendor", "default": false },
+    { "type": "checkbox", "id": "show_badges", "label": "t:sp_best.show_badges", "default": true },
+    { "type": "checkbox", "id": "show_percent", "label": "t:sp_best.show_percent", "default": false, "visible_if": "{{ section.settings.show_badges }}" },
+    { "type": "checkbox", "id": "hover_image", "label": "t:sp_best.hover_image", "default": false },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "t:sp_best.card_style",
+      "options": [
+        { "value": "plain", "label": "t:sp_best.style_plain" },
+        { "value": "cutout", "label": "t:sp_best.style_cutout" }
+      ],
+      "default": "plain",
+      "info": "t:sp_best.card_style_info"
+    },
+    { "type": "checkbox", "id": "show_rating", "label": "t:sp_best.show_rating", "info": "t:sp_best.show_rating_info", "default": false },
+    { "type": "checkbox", "id": "badge_round", "label": "t:sp_best.badge_round", "default": false, "visible_if": "{{ section.settings.show_badges }}" },
+    { "type": "checkbox", "id": "show_tags", "label": "t:sp_best.show_tags", "info": "t:sp_best.show_tags_info", "default": false },
+    { "type": "text", "id": "card_button", "label": "t:sp_best.card_button", "info": "t:sp_best.card_button_info" },
+    { "type": "checkbox", "id": "show_subtitle", "label": "t:sp_best.show_subtitle", "info": "t:sp_best.show_subtitle_info", "default": false },
+
+    { "type": "header", "content": "t:sp_best.style_group" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sp_header.color_scheme", "default": "scheme-1" },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "t:sp_best.container_width",
+      "options": [
+        { "value": "page", "label": "t:sp_best.width_page" },
+        { "value": "full", "label": "t:sp_best.width_full" }
+      ],
+      "default": "page"
+    },
+    { "type": "range", "id": "padding_top", "label": "t:sp_spacing.padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "t:sp_spacing.padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "t:sp_best.tab_name",
+      "settings": [
+        { "type": "text", "id": "label", "label": "t:sp_best.tab_label", "info": "t:sp_best.tab_label_info" },
+        { "type": "collection", "id": "collection", "label": "t:sp_best.collection" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sp_best.preset_grid",
+      "settings": { "layout": "grid", "content_alignment": "center", "card_align": "center", "image_ratio": "square", "eyebrow": "Shop" }
+    },
+    {
+      "name": "t:sp_best.preset_slider",
+      "settings": { "layout": "slider", "show_badges": true, "show_percent": true, "heading_size": "medium" }
+    },
+    {
+      "name": "t:sp_best.preset_side_heading",
+      "settings": { "layout": "side_heading", "columns_desktop": 3, "color_scheme": "scheme-2", "arrows_position": "below" }
+    },
+    {
+      "name": "t:sp_best.preset_arc",
+      "settings": { "layout": "arc", "content_alignment": "center", "card_align": "start", "card_style": "cutout", "image_ratio": "square", "show_rating": true, "show_subtitle": true, "show_badges": true, "eyebrow": "Your favorites", "heading": "Loved by you" }
+    },
+    {
+      "name": "t:sp_best.preset_tabs",
+      "settings": { "layout": "slider", "heading": "What's your flavor?", "content_alignment": "center", "card_align": "center", "image_ratio": "square", "badge_round": true, "show_tags": true, "card_button": "Choose options", "columns_desktop": 3, "columns_mobile": "1.5", "loop": true, "arrows_position": "below", "button_label": "" },
+      "blocks": [
+        { "type": "tab", "settings": { "label": "First tab" } },
+        { "type": "tab", "settings": { "label": "Second tab" } },
+        { "type": "tab", "settings": { "label": "Third tab" } }
+      ]
+    },
+    {
+      "name": "t:sp_best.preset_spotlight",
+      "settings": { "layout": "spotlight", "content_alignment": "center", "card_align": "center", "color_scheme": "scheme-2", "columns_mobile": "1" }
+    }
+  ]
+}
+{% endschema %}

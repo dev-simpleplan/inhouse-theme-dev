@@ -374,7 +374,7 @@ summary.sp-header__link::-webkit-details-marker {
 }
 
 .sp-header__drawer::backdrop {
-  background-color: rgb(0 0 0 / 40%);
+  background-color: rgb(var(--color-scrim) / 40%);
 }
 
 .sp-header__drawer-inner {
@@ -458,7 +458,7 @@ summary.sp-header__link::-webkit-details-marker {
 }
 
 .sp-header__drawer--panels::backdrop {
-  background-color: rgb(0 0 0 / 25%);
+  background-color: rgb(var(--color-scrim) / 25%);
   backdrop-filter: blur(8px);
 }
 
@@ -741,7 +741,7 @@ summary.sp-header__link::-webkit-details-marker {
     padding-inline: var(--sp-mega-padding);
     border: 1px solid var(--color-border);
     border-radius: var(--style-border-radius-cards);
-    box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 12%);
+    box-shadow: 0 0.75rem 2rem rgb(var(--color-scrim) / 12%);
   }
 
   .sp-header--mega-overlay .sp-mega.is-end {

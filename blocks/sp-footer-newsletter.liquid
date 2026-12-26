@@ -1,0 +1,295 @@
+{% doc %}
+  Newsletter signup form.
+{% enddoc %}
+
+{% liquid
+  assign b = block.settings
+%}
+
+<div data-sp-block="newsletter" class="sp-footer__block sp-footer__block--newsletter{% if b.full_width %} sp-footer__block--full{% endif %}" style="--sp-field-gap: {{ b.field_gap }}px; padding-block: {{ b.padding_top }}px {{ b.padding_bottom }}px;" {{ block.shopify_attributes }}>
+    {% if b.heading != blank %}
+      {% liquid
+      assign heading_style = ''
+      assign h_size = b.heading_size
+      assign h_case = b.heading_case
+      if b.large_heading
+        if h_size == 'inherit'
+          assign h_size = 'huge'
+        endif
+        if h_case == 'inherit'
+          assign h_case = 'uppercase'
+        endif
+      endif
+      case h_size
+        when 'small'
+          assign heading_style = heading_style | append: '--sp-h-size: 0.875rem;'
+        when 'medium'
+          assign heading_style = heading_style | append: '--sp-h-size: 1rem;'
+        when 'large'
+          assign heading_style = heading_style | append: '--sp-h-size: 1.25rem;'
+        when 'xlarge'
+          assign heading_style = heading_style | append: '--sp-h-size: 1.5rem;'
+        when 'huge'
+          assign heading_style = heading_style | append: '--sp-h-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.625rem);'
+      endcase
+      if h_case != 'inherit'
+        assign heading_style = heading_style | append: '--sp-h-case: ' | append: h_case | append: ';'
+      endif
+      case b.heading_weight
+        when 'regular'
+          assign heading_style = heading_style | append: '--sp-h-weight: 400;'
+        when 'medium'
+          assign heading_style = heading_style | append: '--sp-h-weight: 500;'
+        when 'bold'
+          assign heading_style = heading_style | append: '--sp-h-weight: 700;'
+      endcase
+      case b.heading_font
+        when 'heading'
+          assign heading_style = heading_style | append: '--sp-h-family: var(--font-heading--family);'
+        when 'body'
+          assign heading_style = heading_style | append: '--sp-h-family: var(--font-body--family);'
+      endcase
+    %}
+    <h2 class="sp-footer__heading"{% if heading_style != blank %} style="{{ heading_style }}"{% endif %}>{{ b.heading | escape }}</h2>
+    {% endif %}
+    {% if b.text != blank %}
+      <div class="sp-footer__text">{{ b.text }}</div>
+    {% endif %}
+    {% assign form_id = 'SpNewsletter-' | append: block.id %}
+    {% liquid
+      assign submit_label = 'newsletter.submit' | t
+      assign form_class = 'sp-newsletter sp-newsletter--' | append: b.field_layout
+      if b.button_shadow
+        assign form_class = form_class | append: ' sp-newsletter--shadow'
+      endif
+    %}
+    {% form 'customer', id: form_id, class: form_class %}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+      <div class="sp-newsletter__field">
+        <label class="sp-visually-hidden" for="{{ form_id }}-email">{{ 'newsletter.label' | t }}</label>
+        <input id="{{ form_id }}-email" type="email" name="contact[email]" autocomplete="email" placeholder="{{ 'newsletter.label' | t }}" required>
+        <button type="submit">
+          {% if b.button_content == 'arrow' %}
+            {% render 'sp-icon', name: 'arrow' %}
+            <span class="sp-visually-hidden">{{ 'newsletter.submit' | t }}</span>
+          {% else %}
+            {{ b.button_label | default: submit_label | escape }}
+          {% endif %}
+        </button>
+      </div>
+      {% if form.posted_successfully? %}
+        <p role="status">{{ 'newsletter.success' | t }}</p>
+      {% endif %}
+      {% if form.errors %}
+        <div role="alert">{{ form.errors | default_errors }}</div>
+      {% endif %}
+    {% endform %}
+</div>
+
+{% schema %}
+{
+  "name": "t:sp_footer.newsletter",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sp_footer.text_size",
+      "options": [
+        {
+          "value": "inherit",
+          "label": "t:sp_footer.inherit"
+        },
+        {
+          "value": "small",
+          "label": "t:sp_footer.size_small"
+        },
+        {
+          "value": "medium",
+          "label": "t:sp_footer.size_medium"
+        },
+        {
+          "value": "large",
+          "label": "t:sp_footer.size_large"
+        },
+        {
+          "value": "xlarge",
+          "label": "t:sp_footer.size_xlarge"
+        },
+        {
+          "value": "huge",
+          "label": "t:sp_footer.size_huge"
+        }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "heading_case",
+      "label": "t:sp_footer.text_case",
+      "options": [
+        {
+          "value": "inherit",
+          "label": "t:sp_footer.inherit"
+        },
+        {
+          "value": "none",
+          "label": "t:sp_footer.case_none"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:sp_footer.case_uppercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "t:sp_footer.case_capitalize"
+        },
+        {
+          "value": "lowercase",
+          "label": "t:sp_footer.case_lowercase"
+        }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "t:sp_footer.heading_weight",
+      "options": [
+        {
+          "value": "inherit",
+          "label": "t:sp_footer.inherit"
+        },
+        {
+          "value": "regular",
+          "label": "t:sp_footer.weight_regular"
+        },
+        {
+          "value": "medium",
+          "label": "t:sp_footer.weight_medium"
+        },
+        {
+          "value": "bold",
+          "label": "t:sp_footer.weight_bold"
+        }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "select",
+      "id": "heading_font",
+      "label": "t:sp_footer.heading_font",
+      "options": [
+        {
+          "value": "inherit",
+          "label": "t:sp_footer.inherit"
+        },
+        {
+          "value": "heading",
+          "label": "t:sp_footer.font_heading"
+        },
+        {
+          "value": "body",
+          "label": "t:sp_footer.font_body"
+        }
+      ],
+      "default": "inherit"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:sp_footer.full_width",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "field_gap",
+      "label": "t:sp_spacing.field_gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sp_spacing.padding_top_block",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sp_spacing.padding_bottom_block",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "large_heading",
+      "label": "t:sp_footer.large_heading",
+      "default": false,
+      "info": "t:sp_footer.large_heading_info"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text"
+    },
+    {
+      "type": "select",
+      "id": "field_layout",
+      "label": "t:sp_footer.field_layout",
+      "options": [
+        {
+          "value": "inside",
+          "label": "t:sp_footer.button_inside"
+        },
+        {
+          "value": "separate",
+          "label": "t:sp_footer.button_separate"
+        }
+      ],
+      "default": "inside"
+    },
+    {
+      "type": "select",
+      "id": "button_content",
+      "label": "t:sp_footer.button_content",
+      "options": [
+        {
+          "value": "text",
+          "label": "t:sp_header.text"
+        },
+        {
+          "value": "arrow",
+          "label": "t:sp_footer.arrow"
+        }
+      ],
+      "default": "text"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sp_header.cta_label"
+    },
+    {
+      "type": "checkbox",
+      "id": "button_shadow",
+      "label": "t:sp_footer.button_shadow",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

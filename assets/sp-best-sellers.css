@@ -1,0 +1,398 @@
+.sp-best {
+  display: block;
+  padding-block: var(--sp-best-pad-top-mobile) var(--sp-best-pad-bottom-mobile);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.sp-best__inner {
+  width: var(--content-width, 100%);
+  margin-inline: auto;
+}
+
+.sp-best__inner--full {
+  width: 100%;
+  padding-inline: var(--page-margin);
+}
+
+/* Header */
+.sp-best__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: var(--sp-best-align);
+  margin-block-end: 2rem;
+  text-align: var(--sp-best-text-align);
+}
+
+.sp-best--align-start {
+  --sp-best-align: flex-start;
+  --sp-best-text-align: start;
+}
+
+.sp-best--align-center {
+  --sp-best-align: center;
+  --sp-best-text-align: center;
+}
+
+.sp-best--align-end {
+  --sp-best-align: flex-end;
+  --sp-best-text-align: end;
+}
+
+.sp-best__eyebrow {
+  margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.75;
+}
+
+.sp-best__heading {
+  margin: 0;
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight);
+  line-height: 1.1;
+}
+
+.sp-best__description {
+  max-width: 36rem;
+  margin: 0;
+}
+
+.sp-best__description > :first-child {
+  margin-block-start: 0;
+}
+
+.sp-best__description > :last-child {
+  margin-block-end: 0;
+}
+
+/* Tabs (one collection per tab) */
+.sp-best__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  justify-content: var(--sp-best-align, center);
+  margin-block-end: 2rem;
+}
+
+.sp-best__tab {
+  padding: 0.625rem 1.25rem;
+  border: 1px solid currentcolor;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-foreground);
+  font: inherit;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sp-best__tab[aria-selected='true'] {
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+}
+
+.sp-best__tab:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+.sp-best__panel[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sp-best__panel:not([hidden]) {
+    animation: sp-best-panel-in 0.35s ease;
+  }
+}
+
+@keyframes sp-best-panel-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Product list: grid */
+.sp-best__list {
+  display: grid;
+  grid-template-columns: repeat(var(--sp-best-cols-mobile), minmax(0, 1fr));
+  gap: var(--sp-best-gap-mobile) var(--sp-best-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-best__item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Every card in a row has the same height */
+.sp-best__item > .sp-product-card {
+  flex: 1;
+}
+
+.sp-best__item .sp-product-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Reserve two title lines so the price lines up across cards */
+.sp-best__item .sp-product-card__title {
+  min-height: 2.6em;
+  line-height: 1.3;
+}
+
+/* Product list: slider */
+.sp-best__slider {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.sp-best__track {
+  display: flex;
+  gap: var(--sp-best-gap);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.sp-best__track::-webkit-scrollbar {
+  display: none;
+}
+
+.sp-best__track > .sp-best__item {
+  flex: 0 0 calc((100% - (var(--sp-best-cols-mobile) - 1) * var(--sp-best-gap)) / var(--sp-best-cols-mobile));
+  scroll-snap-align: start;
+}
+
+/* Arrows */
+.sp-best__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+.sp-best__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sp-best__arrow .sp-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.sp-best__arrow--previous .sp-icon {
+  rotate: 90deg;
+}
+
+.sp-best__arrow--next .sp-icon {
+  rotate: -90deg;
+}
+
+[dir='rtl'] .sp-best__arrow .sp-icon {
+  scale: -1 1;
+}
+
+sp-slider[data-static] .sp-best__arrows {
+  display: none;
+}
+
+.sp-best__arrows--overlay {
+  display: none;
+}
+
+.sp-best__arrows--below {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-block-start: 1.5rem;
+}
+
+/* Fan: centered product, side cards tilt outwards (left counter-clockwise, right clockwise) and drop toward the edges */
+.sp-best--arc {
+  --sp-best-spot-width: min(72vw, 19rem);
+  --sp-best-tilt: 6deg;
+  --sp-best-drop: 2.5rem;
+}
+
+.sp-best--arc {
+  overflow-x: clip;
+}
+
+/* Fan runs edge to edge of the screen, like a full-bleed carousel */
+.sp-best--arc .sp-best__slider {
+  inline-size: 100vw;
+  margin-inline-start: calc(50% - 50vw);
+  padding-block: 1rem 1rem;
+}
+
+/* Text sits at the bottom of every card; the photo takes the free space above it */
+.sp-best--arc .sp-product-card__title {
+  min-height: 0;
+}
+
+.sp-best--arc .sp-best__track {
+  padding-inline: calc(50% - var(--sp-best-spot-width) / 2);
+  padding-block: 3rem 8rem;
+  scroll-snap-type: x mandatory;
+}
+
+.sp-best--arc .sp-best__track > .sp-best__item {
+  flex: 0 0 var(--sp-best-spot-width);
+  scroll-snap-align: center;
+  transform: translateY(calc(var(--sp-abs, 0) * var(--sp-best-drop))) rotate(calc(var(--sp-o, 0) * var(--sp-best-tilt)));
+  transform-origin: 50% 80%;
+}
+
+/* Arrows in the middle, with the button between them */
+.sp-best__arrows--center {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  margin-block-start: -4rem;
+}
+
+/* Spotlight: the middle card is larger and carries a description and button */
+.sp-best__extra {
+  display: none;
+}
+
+.sp-best--spotlight {
+  --sp-best-spot-width: min(70vw, 20rem);
+}
+
+.sp-best--spotlight .sp-best__track {
+  padding-inline: calc(50% - var(--sp-best-spot-width) / 2);
+  scroll-snap-type: x mandatory;
+}
+
+.sp-best--spotlight .sp-best__track > .sp-best__item {
+  flex: 0 0 var(--sp-best-spot-width);
+  scroll-snap-align: center;
+  opacity: 0.8;
+  transform: scale(0.82);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.sp-best--spotlight .sp-best__track > .sp-best__item.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+.sp-best--spotlight .sp-product-card__title,
+.sp-best--spotlight .sp-product-card__vendor,
+.sp-best--spotlight .sp-product-card__price {
+  opacity: 0;
+}
+
+.sp-best--spotlight .is-active .sp-product-card__title,
+.sp-best--spotlight .is-active .sp-product-card__vendor,
+.sp-best--spotlight .is-active .sp-product-card__price {
+  opacity: 1;
+}
+
+.sp-best--spotlight .is-active .sp-best__extra {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: var(--sp-best-align);
+  margin-block-start: 0.5rem;
+  text-align: center;
+}
+
+.sp-best--spotlight .sp-best__extra {
+  align-items: center;
+}
+
+.sp-best__extra p {
+  margin: 0;
+}
+
+.sp-best__empty {
+  padding: 1rem;
+  border: 1px dashed var(--color-border);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-best--spotlight .sp-best__track > .sp-best__item {
+    transition: none;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .sp-best--arc {
+    --sp-best-spot-width: 20rem;
+  }
+
+  .sp-best {
+    padding-block: var(--sp-best-pad-top) var(--sp-best-pad-bottom);
+  }
+
+  .sp-best__list {
+    grid-template-columns: repeat(var(--sp-best-cols), minmax(0, 1fr));
+    gap: var(--sp-best-gap);
+  }
+
+  .sp-best__track > .sp-best__item {
+    flex-basis: calc((100% - (var(--sp-best-cols) - 1) * var(--sp-best-gap)) / var(--sp-best-cols));
+  }
+
+  .sp-best--spotlight {
+    --sp-best-spot-width: 22rem;
+  }
+
+  .sp-best__arrows--overlay {
+    position: absolute;
+    inset-block-start: var(--sp-best-arrow-top, 35%);
+    inset-inline: 0.75rem;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    translate: 0 -50%;
+  }
+
+  .sp-best__arrows--overlay .sp-best__arrow {
+    pointer-events: auto;
+  }
+}
+
+@media screen and (min-width: 990px) {
+  .sp-best--side_heading .sp-best__inner {
+    display: grid;
+    grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr);
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .sp-best--side_heading .sp-best__header {
+    margin-block-end: 0;
+  }
+}

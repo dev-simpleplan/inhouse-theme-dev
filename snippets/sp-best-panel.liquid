@@ -1,0 +1,104 @@
+{% doc %}
+  One set of best seller products: a grid or a slider with its arrows. Used once per tab by sp-best-sellers.
+
+  @param {object} s - The section settings
+  @param {collection} [collection] - Products come from this collection. Placeholder cards when empty
+  @param {string} [button_url] - Link of the View all button (fan layout puts it between the arrows)
+  @param {string} [aria_label] - Name of the slider region
+{% enddoc %}
+
+{% liquid
+  assign is_slider = false
+  if s.layout != 'grid'
+    assign is_slider = true
+  endif
+  assign is_arc = false
+  assign card_ratio = s.image_ratio
+  if s.layout == 'arc'
+    assign is_arc = true
+    if card_ratio == 'natural'
+      assign card_ratio = 'square'
+    endif
+  endif
+  assign cols = s.columns_desktop
+  if s.layout == 'side_heading'
+    assign cols = s.columns_desktop | at_most: 3
+  endif
+  assign sizes_vw = 100 | divided_by: cols
+  assign card_sizes = '(min-width: 990px) ' | append: sizes_vw | append: 'vw, 50vw'
+  assign arrows_class = 'below'
+  if s.layout == 'slider' and s.arrows_position == 'overlay'
+    assign arrows_class = 'overlay'
+  endif
+  assign products = collection.products
+  assign has_products = false
+  if products.size > 0
+    assign has_products = true
+  endif
+  assign placeholder_count = s.columns_desktop | at_least: 2
+  assign shop_now = 'best_sellers.shop_now' | t
+  assign cta_text = s.card_button
+%}
+
+{% capture cards %}
+  {% if has_products %}
+    {% for product in products limit: s.products_count %}
+      <li class="sp-best__item" data-sp-item>
+        {% render 'sp-product-card',
+          product: product,
+          image_ratio: card_ratio,
+          show_vendor: s.show_vendor,
+          show_badges: s.show_badges,
+          show_percent: s.show_percent,
+          hover_image: s.hover_image,
+          card_style: s.card_style,
+          show_rating: s.show_rating,
+          show_subtitle: s.show_subtitle,
+          show_tags: s.show_tags,
+          badge_round: s.badge_round,
+          cta_label: cta_text,
+          text_align: s.card_align,
+          sizes: card_sizes
+        %}
+        {% if s.layout == 'spotlight' %}
+          <div class="sp-best__extra">
+            {% assign excerpt = product.description | strip_html | truncate: 110 %}
+            {% if excerpt != blank %}<p>{{ excerpt | escape }}</p>{% endif %}
+            {% render 'sp-button', label: shop_now, url: product.url %}
+          </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  {% else %}
+    {% for i in (1..placeholder_count) %}
+      <li class="sp-best__item" data-sp-item>
+        {% render 'sp-product-card', image_ratio: card_ratio, text_align: s.card_align, card_style: s.card_style %}
+      </li>
+    {% endfor %}
+  {% endif %}
+{% endcapture %}
+
+{% if request.design_mode and has_products == false %}
+  <p class="sp-best__empty">{{ 'best_sellers.empty_hint' | t }}</p>
+{% endif %}
+
+{% if is_slider %}
+  <sp-slider class="sp-best__slider"{% if s.layout == 'spotlight' or is_arc %} data-center{% endif %}{% if is_arc %} data-fan data-start="middle"{% endif %}{% if s.loop %} data-loop{% endif %} role="region" aria-roledescription="carousel" aria-label="{{ aria_label | escape }}">
+    <ul class="sp-best__track" role="list" data-sp-track>{{ cards }}</ul>
+    {% if s.show_arrows %}
+      <div class="sp-best__arrows sp-best__arrows--{{ arrows_class }}{% if is_arc %} sp-best__arrows--center{% endif %}">
+        <button type="button" class="sp-best__arrow sp-best__arrow--previous" data-sp-prev>
+          {% render 'sp-icon', name: 'chevron' %}
+          <span class="sp-visually-hidden">{{ 'best_sellers.previous' | t }}</span>
+        </button>
+        {% if is_arc %}{% render 'sp-button', label: s.button_label, url: button_url, style: 'primary' %}{% endif %}
+        <button type="button" class="sp-best__arrow sp-best__arrow--next" data-sp-next>
+          {% render 'sp-icon', name: 'chevron' %}
+          <span class="sp-visually-hidden">{{ 'best_sellers.next' | t }}</span>
+        </button>
+      </div>
+    {% endif %}
+  </sp-slider>
+{% else %}
+  <ul class="sp-best__list" role="list">{{ cards }}</ul>
+{% endif %}

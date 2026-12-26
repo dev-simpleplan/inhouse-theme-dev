@@ -1,0 +1,42 @@
+{% doc %}
+  Short feature or USP with an icon. Shown in a row above the footer columns.
+{% enddoc %}
+
+{% liquid
+  assign b = block.settings
+%}
+
+<div data-sp-block="feature" class="sp-footer__block sp-footer__block--feature{% if b.full_width %} sp-footer__block--full{% endif %}" {{ block.shopify_attributes }}>
+    {% if b.icon %}
+      {{ b.icon | image_url: width: 120 | image_tag: widths: '60, 120', sizes: '2.5rem', loading: 'lazy', alt: '', class: 'sp-footer__icon' }}
+    {% endif %}
+    {% if b.heading != blank %}
+      <h2 class="sp-footer__heading">{{ b.heading | escape }}</h2>
+    {% endif %}
+    {% if b.text != blank %}
+      <p>{{ b.text | escape }}</p>
+    {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "t:sp_footer.feature",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "icon",
+      "label": "t:sp_footer.icon"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:labels.text"
+    }
+  ]
+}
+{% endschema %}

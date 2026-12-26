@@ -42,6 +42,11 @@
     assign drawer_panels = true
   endif
 
+  assign drawer_scheme = s.color_scheme
+  if s.drawer_custom_scheme
+    assign drawer_scheme = s.drawer_color_scheme
+  endif
+
   assign mega_keys = ','
   for top_link in menu.links
     assign top_name = top_link.title | downcase | strip
@@ -68,6 +73,22 @@
           s.logo
           | image_url: width: 600
           | image_tag: widths: '150, 300, 450, 600', sizes: '300px', loading: 'eager', alt: shop.name, class: 'sp-header__logo-image'
+        }}
+      {% else %}
+        <span class="sp-header__logo-text">{{ shop.name | escape }}</span>
+      {% endif %}
+    </a>
+  </div>
+{% endcapture %}
+
+{% capture drawer_logo_html %}
+  <div class="sp-header__logo">
+    <a href="{{ routes.root_url }}">
+      {% if s.logo %}
+        {{
+          s.logo
+          | image_url: width: 600
+          | image_tag: widths: '150, 300, 450, 600', sizes: '300px', loading: 'lazy', alt: shop.name, class: 'sp-header__logo-image'
         }}
       {% else %}
         <span class="sp-header__logo-text">{{ shop.name | escape }}</span>
@@ -142,7 +163,7 @@
                           assign card_ratio = '1 / 1'
                       endcase
                     %}
-                    <div class="sp-mega sp-mega--{{ mega_layout }}" style="--sp-card-columns: {{ mega.settings.card_columns }}; --sp-card-ratio: {{ card_ratio }};" {{ mega.shopify_attributes }}>
+                    <div class="sp-mega sp-mega--{{ mega_layout }}{% if mega.settings.custom_scheme %} sp-color-{{ mega.settings.color_scheme }}{% endif %}" style="--sp-card-columns: {{ mega.settings.card_columns }}; --sp-card-ratio: {{ card_ratio }};" {{ mega.shopify_attributes }}>
                       {% if mega.settings.show_menu_list and mega_layout != 'cards' %}
                         {% render 'sp-mega-list', menu: menu, active: forloop.index, mega_keys: mega_keys %}
                       {% endif %}
@@ -283,10 +304,10 @@
   {% endcapture %}
 
   {% if drawer_panels %}
-    <dialog id="{{ drawer_id }}" class="sp-header__drawer sp-header__drawer--panels sp-color-{{ s.color_scheme }}" aria-label="{{ 'header.menu' | t }}" scroll-lock>
+    <dialog id="{{ drawer_id }}" class="sp-header__drawer sp-header__drawer--panels sp-color-{{ drawer_scheme }}" aria-label="{{ 'header.menu' | t }}" scroll-lock>
       <div class="sp-drawer__sheet">
         <div class="sp-drawer__top">
-          {{ logo_html }}
+          {{ drawer_logo_html }}
           <button type="button" class="sp-header__link sp-header__close" data-sp-close>
             {% render 'sp-icon', name: 'close' %}
             <span class="sp-visually-hidden">{{ 'header.close' | t }}</span>
@@ -387,7 +408,7 @@
       {% endfor %}
     </dialog>
   {% else %}
-    <dialog id="{{ drawer_id }}" class="sp-header__drawer sp-header__drawer--{{ s.drawer_style }} sp-color-{{ s.color_scheme }}" aria-label="{{ 'header.menu' | t }}" scroll-lock>
+    <dialog id="{{ drawer_id }}" class="sp-header__drawer sp-header__drawer--{{ s.drawer_style }} sp-color-{{ drawer_scheme }}" aria-label="{{ 'header.menu' | t }}" scroll-lock>
       <div class="sp-header__drawer-inner">
         <button type="button" class="sp-header__link sp-header__close" data-sp-close>
           {% render 'sp-icon', name: 'close' %}
@@ -818,6 +839,20 @@
       "visible_if": "{{ section.settings.drawer_submenu == 'accordion' and section.settings.mega_width != 'side' }}"
     },
     {
+      "type": "checkbox",
+      "id": "drawer_custom_scheme",
+      "label": "t:sp_header.drawer_custom_scheme",
+      "info": "t:sp_header.drawer_custom_scheme_info",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "drawer_color_scheme",
+      "label": "t:sp_header.drawer_color_scheme",
+      "default": "scheme-2",
+      "visible_if": "{{ section.settings.drawer_custom_scheme }}"
+    },
+    {
       "type": "header",
       "content": "t:sp_spacing.heading"
     },
@@ -925,6 +960,19 @@
             }
           ],
           "default": "columns_promos"
+        },
+        {
+          "type": "checkbox",
+          "id": "custom_scheme",
+          "label": "t:sp_header.custom_scheme",
+          "default": false
+        },
+        {
+          "type": "color_scheme",
+          "id": "color_scheme",
+          "label": "t:sp_header.mega_color_scheme",
+          "default": "scheme-2",
+          "visible_if": "{{ block.settings.custom_scheme }}"
         },
         {
           "type": "checkbox",

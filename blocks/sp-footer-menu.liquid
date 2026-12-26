@@ -1,0 +1,53 @@
+{% doc %}
+  One footer menu (heading and links). Add it inside a "Menu columns" block.
+{% enddoc %}
+
+{% liquid
+  assign b = block.settings
+%}
+
+<div class="sp-footer__block sp-footer__block--menu{% if b.full_width %} sp-footer__block--full{% endif %}" {{ block.shopify_attributes }}>
+  <details class="sp-footer__menu" open data-sp-accordion>
+    <summary class="sp-footer__heading{% if b.show_heading == false %} sp-footer__heading--hidden{% endif %}">
+      {{ b.heading | default: b.menu.title | escape }}
+      {% render 'sp-icon', name: 'chevron' %}
+    </summary>
+    <ul role="list">
+      {% for link in b.menu.links %}
+        <li><a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a></li>
+      {% endfor %}
+    </ul>
+  </details>
+</div>
+
+{% schema %}
+{
+  "name": "t:sp_footer.menu_column",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "info": "t:sp_footer.menu_heading_info"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:labels.menu",
+      "default": "footer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_heading",
+      "label": "t:sp_footer.show_heading",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:sp_footer.full_width",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

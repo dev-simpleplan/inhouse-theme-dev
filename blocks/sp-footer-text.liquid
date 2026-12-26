@@ -1,0 +1,38 @@
+{% doc %}
+  Footer text column with an optional heading. Add it inside a "Menu columns" block.
+{% enddoc %}
+
+{% liquid
+  assign b = block.settings
+%}
+
+<div class="sp-footer__block sp-footer__block--text{% if b.full_width %} sp-footer__block--full{% endif %}" {{ block.shopify_attributes }}>
+  {% if b.heading != blank %}
+    <h2 class="sp-footer__heading">{{ b.heading | escape }}</h2>
+  {% endif %}
+  <div class="sp-footer__text">{{ b.text }}</div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sp_footer.text_column",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:labels.heading"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:sp_footer.full_width",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

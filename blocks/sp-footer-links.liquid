@@ -1,0 +1,309 @@
+{% doc %}
+  Wrapper for footer menus. Its own columns and gaps apply to every menu or text block added inside it.
+{% enddoc %}
+
+{% liquid
+  assign s = block.settings
+  case s.heading_size
+    when 'small'
+      assign h_size = '0.875rem'
+    when 'large'
+      assign h_size = '1.25rem'
+    when 'xlarge'
+      assign h_size = '1.5rem'
+    else
+      assign h_size = '1rem'
+  endcase
+  case s.heading_weight
+    when 'regular'
+      assign h_weight = '400'
+    when 'medium'
+      assign h_weight = '500'
+    when 'bold'
+      assign h_weight = '700'
+    else
+      assign h_weight = 'var(--font-heading--weight)'
+  endcase
+  if s.heading_font == 'body'
+    assign h_family = 'var(--font-body--family)'
+  else
+    assign h_family = 'var(--font-heading--family)'
+  endif
+  case s.link_size
+    when 'small'
+      assign l_size = '0.875rem'
+    when 'large'
+      assign l_size = '1.125rem'
+    else
+      assign l_size = '1rem'
+  endcase
+  assign l_pad = s.link_gap | divided_by: 2.0
+%}
+
+<div
+  data-sp-block="links"
+  class="sp-footer__links"
+  data-columns="{{ block.settings.columns }}"
+  data-columns-mobile="{{ block.settings.columns_mobile }}"
+  style="--sp-links-gap: {{ block.settings.gap }}px; --sp-links-row-gap: {{ block.settings.row_gap }}px; --sp-h-size: {{ h_size }}; --sp-h-case: {{ s.heading_case }}; --sp-h-weight: {{ h_weight }}; --sp-h-family: {{ h_family }}; --sp-h-space: {{ s.heading_gap }}px; --sp-l-size: {{ l_size }}; --sp-l-case: {{ s.link_case }}; --sp-l-pad: {{ l_pad }}px;"
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+{% schema %}
+{
+  "name": "t:sp_footer.links_wrap",
+  "blocks": [
+    {
+      "type": "sp-footer-menu"
+    },
+    {
+      "type": "sp-footer-text"
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "t:sp_footer.links_columns",
+      "info": "t:sp_footer.links_columns_info",
+      "options": [
+        {
+          "value": "auto",
+          "label": "t:sp_footer.auto"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        },
+        {
+          "value": "5",
+          "label": "5"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:sp_footer.links_columns_mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:sp_footer.links_gap",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "row_gap",
+      "label": "t:sp_footer.links_row_gap",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "t:sp_footer.headings_group"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sp_footer.text_size",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:sp_footer.size_small"
+        },
+        {
+          "value": "medium",
+          "label": "t:sp_footer.size_medium"
+        },
+        {
+          "value": "large",
+          "label": "t:sp_footer.size_large"
+        },
+        {
+          "value": "xlarge",
+          "label": "t:sp_footer.size_xlarge"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "heading_case",
+      "label": "t:sp_footer.text_case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:sp_footer.case_none"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:sp_footer.case_uppercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "t:sp_footer.case_capitalize"
+        },
+        {
+          "value": "lowercase",
+          "label": "t:sp_footer.case_lowercase"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "heading_weight",
+      "label": "t:sp_footer.heading_weight",
+      "options": [
+        {
+          "value": "theme",
+          "label": "t:sp_footer.weight_theme"
+        },
+        {
+          "value": "regular",
+          "label": "t:sp_footer.weight_regular"
+        },
+        {
+          "value": "medium",
+          "label": "t:sp_footer.weight_medium"
+        },
+        {
+          "value": "bold",
+          "label": "t:sp_footer.weight_bold"
+        }
+      ],
+      "default": "theme"
+    },
+    {
+      "type": "select",
+      "id": "heading_font",
+      "label": "t:sp_footer.heading_font",
+      "options": [
+        {
+          "value": "heading",
+          "label": "t:sp_footer.font_heading"
+        },
+        {
+          "value": "body",
+          "label": "t:sp_footer.font_body"
+        }
+      ],
+      "default": "heading"
+    },
+    {
+      "type": "range",
+      "id": "heading_gap",
+      "label": "t:sp_footer.heading_gap",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "t:sp_footer.link_items_group"
+    },
+    {
+      "type": "select",
+      "id": "link_size",
+      "label": "t:sp_footer.text_size",
+      "options": [
+        {
+          "value": "small",
+          "label": "t:sp_footer.size_small"
+        },
+        {
+          "value": "medium",
+          "label": "t:sp_footer.size_medium"
+        },
+        {
+          "value": "large",
+          "label": "t:sp_footer.size_large"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "link_case",
+      "label": "t:sp_footer.text_case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:sp_footer.case_none"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:sp_footer.case_uppercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "t:sp_footer.case_capitalize"
+        },
+        {
+          "value": "lowercase",
+          "label": "t:sp_footer.case_lowercase"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "range",
+      "id": "link_gap",
+      "label": "t:sp_footer.link_gap",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sp_footer.links_wrap",
+      "blocks": [
+        {
+          "type": "sp-footer-menu"
+        },
+        {
+          "type": "sp-footer-menu"
+        },
+        {
+          "type": "sp-footer-menu"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

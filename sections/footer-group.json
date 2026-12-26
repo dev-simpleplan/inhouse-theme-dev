@@ -15,23 +15,32 @@
       "type": "sp-footer",
       "blocks": {
         "brand": {
-          "type": "brand",
+          "type": "sp-footer-brand",
           "settings": {}
         },
-        "menu": {
-          "type": "menu",
-          "settings": {
-            "menu": "footer"
-          }
+        "links": {
+          "type": "sp-footer-links",
+          "blocks": {
+            "menu_1": {
+              "type": "sp-footer-menu",
+              "settings": {
+                "menu": "footer"
+              }
+            }
+          },
+          "block_order": [
+            "menu_1"
+          ],
+          "settings": {}
         },
         "newsletter": {
-          "type": "newsletter",
+          "type": "sp-footer-newsletter",
           "settings": {}
         }
       },
       "block_order": [
         "brand",
-        "menu",
+        "links",
         "newsletter"
       ],
       "settings": {}
@@ -41,3 +50,4 @@
     "footer"
   ]
 }
+

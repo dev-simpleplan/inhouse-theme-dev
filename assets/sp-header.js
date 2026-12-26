@@ -146,6 +146,7 @@ if (!customElements.get('sp-header')) {
           button.setAttribute('aria-expanded', String(active));
         });
         sheet.classList.toggle('has-panel', Boolean(id));
+
         if (id) this.querySelector(`[data-sp-panel-id="${id}"] [data-sp-panel-back]`)?.focus();
         else if (focusButton) this.querySelector('[data-sp-panel].is-active, [data-sp-panel]')?.focus();
       }

@@ -1,0 +1,63 @@
+{% doc %}
+  Brand block: logo or store name, tagline, description and social links.
+{% enddoc %}
+
+{% liquid
+  assign b = block.settings
+%}
+
+<div data-sp-block="brand" class="sp-footer__block sp-footer__block--brand" {{ block.shopify_attributes }}>
+    {% if b.show_logo == false %}
+    {% elsif b.logo %}
+      {% liquid
+        assign alt = b.logo.alt | default: shop.name
+      %}
+      {{ b.logo | image_url: width: 600 | image_tag: widths: '200, 300, 400, 600', sizes: '16rem', loading: 'lazy', alt: alt, class: 'sp-footer__logo' }}
+    {% else %}
+      <p class="sp-footer__name">{{ shop.name | escape }}</p>
+    {% endif %}
+    {% if b.tagline != blank %}
+      <p>{{ b.tagline | escape }}</p>
+    {% endif %}
+    {% if b.description != blank %}
+      <div class="sp-footer__text">{{ b.description }}</div>
+    {% endif %}
+    {% if b.show_social %}
+      {% render 'sp-social-links' %}
+    {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "t:sp_footer.brand",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_logo",
+      "label": "t:sp_footer.show_logo",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "t:sp_header.logo"
+    },
+    {
+      "type": "text",
+      "id": "tagline",
+      "label": "t:sp_footer.tagline"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "t:sp_footer.description"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "t:sp_footer.show_social",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

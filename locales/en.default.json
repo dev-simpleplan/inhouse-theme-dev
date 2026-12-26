@@ -55,7 +55,9 @@
       "sold_out": "Sold out",
       "from_price": "From {{ price }}",
       "regular_price": "Regular price",
-      "sale_price": "Sale price"
+      "sale_price": "Sale price",
+      "percent_off": "{{ percent }}% off",
+      "rating": "{{ rating }} out of 5 stars"
     }
   },
   "header": {
@@ -80,7 +82,8 @@
   "hero": {
     "pause": "Pause video",
     "play": "Play video",
-    "go_to_slide": "Show slide {{ number }}"
+    "go_to_slide": "Show slide {{ number }}",
+    "slider_label": "Featured products"
   },
   "announcement": {
     "label": "Announcements",
@@ -103,5 +106,32 @@
     "whatsapp": "WhatsApp",
     "x": "X",
     "threads": "Threads"
+  },
+  "general": {
+    "skip_to_content": "Skip to content"
+  },
+  "hover_list": {
+    "placeholder_title": "Collection title",
+    "empty_hint": "Add item blocks to build the list."
+  },
+  "shop_by": {
+    "slider_label": "Collections",
+    "previous": "Previous",
+    "next": "Next",
+    "placeholder_title": "Collection title",
+    "products_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
+    "empty_hint": "Add collection blocks to show tiles here."
+  },
+  "best_sellers": {
+    "tab_default": "Tab",
+    "slider_label": "Best sellers",
+    "previous": "Previous products",
+    "next": "Next products",
+    "shop_now": "Shop now",
+    "view_all": "View all",
+    "empty_hint": "Choose a collection in the section settings to show products."
   }
 }

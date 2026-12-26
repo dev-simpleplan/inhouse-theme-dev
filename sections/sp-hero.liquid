@@ -18,6 +18,9 @@
   if s.layout == 'behind'
     assign media_sizes = '(min-width: 750px) 50vw, 70vw'
   endif
+  if s.layout == 'split'
+    assign media_sizes = '(min-width: 750px) 50vw, 100vw'
+  endif
   if s.layout == 'floating'
     assign media_sizes = '(min-width: 750px) 34vw, 76vw'
   endif
@@ -65,14 +68,14 @@
 %}
 
 <sp-hero
-  class="sp-hero full-width sp-color-{{ s.color_scheme }} sp-hero--{{ s.layout }} sp-hero--v-{{ v_pos }} sp-hero--h-{{ h_pos }} sp-hero--heading-{{ s.heading_size }}{% if s.uppercase %} sp-hero--uppercase{% endif %}{% if s.show_cards_mobile %} sp-hero--cards-mobile{% endif %}{% if use_slider %} sp-hero--slides{% endif %}{% if s.layout == 'floating' and s.heading_blend %} sp-hero--blend{% endif %}"
+  class="sp-hero full-width sp-color-{{ s.color_scheme }} sp-hero--{{ s.layout }} sp-hero--v-{{ v_pos }} sp-hero--h-{{ h_pos }} sp-hero--heading-{{ s.heading_size }}{% if s.uppercase %} sp-hero--uppercase{% endif %}{% if s.show_cards_mobile %} sp-hero--cards-mobile{% if s.layout == 'full_media' %} sp-hero--cards-scatter{% endif %}{% endif %}{% if s.layout == 'full_media' and s.cards_motion != 'static' %} sp-hero--drift{% endif %}{% if s.layout == 'full_media' and s.cards_motion == 'overhang' %} sp-hero--overhang{% endif %}{% if use_slider %} sp-hero--slides{% endif %}{% if s.layout == 'floating' and s.heading_blend %} sp-hero--blend{% endif %}{% if s.layout == 'split' and s.show_grid_lines %} sp-hero--lines{% endif %}"
   data-autoplay="{{ autoplay }}"
   data-interval="{{ s.autoplay_interval }}"
-  style="--sp-hero-height: {{ height_mobile }}; --sp-hero-height-desktop: {{ height_desktop }}; --sp-hero-overlay: {{ overlay }}; --sp-hero-pad-y: {{ s.padding_y_mobile }}px; --sp-hero-pad-y-desktop: {{ s.padding_y }}px; --sp-hero-top: {{ top_room }}; --sp-hero-card-width: {{ s.card_width }}%; --sp-float-gap: {{ s.float_gap }}px; --sp-float-stagger: {{ s.float_stagger }}px;"
+  style="--sp-hero-height: {{ height_mobile }}; --sp-hero-height-desktop: {{ height_desktop }}; --sp-hero-overlay: {{ overlay }}; --sp-hero-pad-y: {{ s.padding_y_mobile }}px; --sp-hero-pad-y-desktop: {{ s.padding_y }}px; --sp-hero-top: {{ top_room }}; --sp-hero-card-width: {{ s.card_width }}%; --sp-float-gap: {{ s.float_gap }}px; --sp-float-stagger: {{ s.float_stagger }}px; --sp-split-x: {{ s.split_card_x }}%; --sp-split-y: {{ s.split_card_y }}%; --sp-split-w: {{ s.split_card_width }}%;"
 >
   <div class="sp-hero__media">
     {% if use_slider %}
-      <div class="sp-hero__slider" role="region" aria-roledescription="carousel" aria-label="{{ s.heading | default: section.id | escape }}">
+      <div class="sp-hero__slider" role="region" aria-roledescription="carousel" aria-label="{{ s.heading | default: 'hero.slider_label' | t | escape }}">
         <ul class="sp-hero__slides" role="list" data-sp-slides>
           {% assign slide_index = 0 %}
           {% for block in section.blocks %}
@@ -144,6 +147,28 @@
 
   {% if s.overlay_opacity > 0 and s.layout == 'full_media' %}
     <div class="sp-hero__overlay" aria-hidden="true"></div>
+  {% endif %}
+
+  {% if s.layout == 'split' and s.show_grid_lines %}
+    <div class="sp-hero__lines" aria-hidden="true"></div>
+  {% endif %}
+
+  {% if s.layout == 'split' and s.image_secondary %}
+    {% if s.secondary_link != blank %}
+      <a class="sp-hero__secondary" href="{{ s.secondary_link }}">
+    {% else %}
+      <div class="sp-hero__secondary">
+    {% endif %}
+    {{
+      s.image_secondary
+      | image_url: width: 900
+      | image_tag: widths: '360, 540, 720, 900', sizes: '(min-width: 750px) 25vw, 100vw', loading: 'lazy', alt: s.image_secondary.alt, class: 'sp-hero__secondary-image'
+    }}
+    {% if s.secondary_link != blank %}
+      </a>
+    {% else %}
+      </div>
+    {% endif %}
   {% endif %}
 
   {% if has_text %}
@@ -234,41 +259,47 @@
     </div>
   {% endif %}
 
-  {% if card_count > 0 and s.layout != 'floating' %}
+  {% if card_count > 0 and s.layout != 'floating' and s.layout != 'split' %}
+    {% assign card_index = 0 %}
     <ul class="sp-hero__cards" role="list">
       {% for block in section.blocks %}
         {% if block.type == 'card' %}
         {% assign b = block.settings %}
-        <li class="sp-hero__card sp-hero__card--{{ b.position }}" style="--sp-card-width: {{ b.width }}px;" {{ block.shopify_attributes }}>
-          {% if b.link != blank %}
-            <a class="sp-hero__card-inner" href="{{ b.link }}">
+        {% assign card_index = card_index | plus: 1 %}
+        <li class="sp-hero__card sp-hero__card--{{ b.position }}{% if b.product %} sp-hero__card--product{% endif %}" style="--sp-card-width: {{ b.width }}px; --sp-drift: {{ card_index | modulo: 3 | times: 40 | plus: 40 }}px;" {{ block.shopify_attributes }}>
+          {% if b.product %}
+            {% render 'sp-product-card', product: b.product, card_style: 'cutout', image_ratio: 'square', show_rating: true, show_subtitle: true, sizes: '(min-width: 750px) 20rem, 40vw' %}
           {% else %}
-            <div class="sp-hero__card-inner">
-          {% endif %}
-          {% if b.image %}
-            {{
-              b.image
-              | image_url: width: 600
-              | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 750px) 20rem, 40vw', loading: 'lazy', alt: b.image.alt, class: 'sp-hero__card-image'
-            }}
-          {% else %}
-            <div class="sp-hero__card-image sp-hero__card-image--empty"></div>
-          {% endif %}
-          {% if b.title != blank or b.subtitle != blank %}
-            <span class="sp-hero__card-text">
-              <span>
-                {% if b.title != blank %}<strong>{{ b.title | escape }}</strong>{% endif %}
-                {% if b.subtitle != blank %}<small>{{ b.subtitle | escape }}</small>{% endif %}
+            {% if b.link != blank %}
+              <a class="sp-hero__card-inner" href="{{ b.link }}">
+            {% else %}
+              <div class="sp-hero__card-inner">
+            {% endif %}
+            {% if b.image %}
+              {{
+                b.image
+                | image_url: width: 600
+                | image_tag: widths: '240, 360, 480, 600', sizes: '(min-width: 750px) 20rem, 40vw', loading: 'lazy', alt: b.image.alt, class: 'sp-hero__card-image'
+              }}
+            {% else %}
+              <div class="sp-hero__card-image sp-hero__card-image--empty"></div>
+            {% endif %}
+            {% if b.title != blank or b.subtitle != blank %}
+              <span class="sp-hero__card-text">
+                <span>
+                  {% if b.title != blank %}<strong>{{ b.title | escape }}</strong>{% endif %}
+                  {% if b.subtitle != blank %}<small>{{ b.subtitle | escape }}</small>{% endif %}
+                </span>
+                {% if b.link != blank %}
+                  <span class="sp-hero__card-arrow" aria-hidden="true">{% render 'sp-icon', name: 'arrow' %}</span>
+                {% endif %}
               </span>
-              {% if b.link != blank %}
-                <span class="sp-hero__card-arrow" aria-hidden="true">{% render 'sp-icon', name: 'arrow' %}</span>
-              {% endif %}
-            </span>
-          {% endif %}
-          {% if b.link != blank %}
-            </a>
-          {% else %}
-            </div>
+            {% endif %}
+            {% if b.link != blank %}
+              </a>
+            {% else %}
+              </div>
+            {% endif %}
           {% endif %}
         </li>
         {% endif %}
@@ -312,6 +343,10 @@
         {
           "value": "floating",
           "label": "t:sp_hero.layout_floating"
+        },
+        {
+          "value": "split",
+          "label": "t:sp_hero.layout_split"
         }
       ],
       "default": "full_media"
@@ -347,7 +382,7 @@
       "type": "checkbox",
       "id": "show_pause",
       "label": "t:sp_hero.show_pause",
-      "default": false
+      "default": true
     },
     {
       "type": "range",
@@ -359,6 +394,60 @@
       "unit": "%",
       "default": 20,
       "visible_if": "{{ section.settings.layout == 'full_media' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_grid_lines",
+      "label": "t:sp_hero.show_grid_lines",
+      "default": true,
+      "visible_if": "{{ section.settings.layout == 'split' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_secondary",
+      "label": "t:sp_hero.image_secondary",
+      "info": "t:sp_hero.image_secondary_info",
+      "visible_if": "{{ section.settings.layout == 'split' }}"
+    },
+    {
+      "type": "url",
+      "id": "secondary_link",
+      "label": "t:sp_hero.button_link",
+      "visible_if": "{{ section.settings.layout == 'split' }}"
+    },
+    {
+      "type": "range",
+      "id": "split_card_width",
+      "label": "t:sp_hero.split_card_width",
+      "min": 12,
+      "max": 30,
+      "step": 1,
+      "unit": "%",
+      "default": 20,
+      "visible_if": "{{ section.settings.layout == 'split' }}"
+    },
+    {
+      "type": "range",
+      "id": "split_card_x",
+      "label": "t:sp_hero.split_card_x",
+      "info": "t:sp_hero.split_x_info",
+      "min": 0,
+      "max": 45,
+      "step": 1,
+      "unit": "%",
+      "default": 15,
+      "visible_if": "{{ section.settings.layout == 'split' }}"
+    },
+    {
+      "type": "range",
+      "id": "split_card_y",
+      "label": "t:sp_hero.split_card_y",
+      "min": 10,
+      "max": 90,
+      "step": 1,
+      "unit": "%",
+      "default": 45,
+      "visible_if": "{{ section.settings.layout == 'split' }}"
     },
     {
       "type": "range",
@@ -688,7 +777,30 @@
       "id": "show_cards_mobile",
       "label": "t:sp_hero.show_cards_mobile",
       "info": "t:sp_hero.show_cards_mobile_info",
-      "default": false
+      "default": false,
+      "visible_if": "{{ section.settings.layout == 'full_media' or section.settings.layout == 'behind' }}"
+    },
+    {
+      "type": "select",
+      "id": "cards_motion",
+      "label": "t:sp_hero.cards_motion",
+      "info": "t:sp_hero.cards_motion_info",
+      "options": [
+        {
+          "value": "static",
+          "label": "t:sp_hero.motion_static"
+        },
+        {
+          "value": "drift",
+          "label": "t:sp_hero.motion_drift"
+        },
+        {
+          "value": "overhang",
+          "label": "t:sp_hero.motion_overhang"
+        }
+      ],
+      "default": "static",
+      "visible_if": "{{ section.settings.layout == 'full_media' }}"
     }
   ],
   "max_blocks": 12,
@@ -779,6 +891,12 @@
       "name": "t:sp_hero.card",
       "settings": [
         {
+          "type": "product",
+          "id": "product",
+          "label": "t:sp_hero.card_product",
+          "info": "t:sp_hero.card_product_info"
+        },
+        {
           "type": "image_picker",
           "id": "image",
           "label": "t:sp_hero.card_image"
@@ -846,6 +964,80 @@
   "presets": [
     {
       "name": "t:sp_hero.name"
+    },
+    {
+      "name": "t:sp_hero.preset_full_media",
+      "settings": {
+        "layout": "full_media",
+        "content_position": "bottom_center"
+      }
+    },
+    {
+      "name": "t:sp_hero.preset_behind",
+      "settings": {
+        "layout": "behind",
+        "content_position": "middle_center",
+        "heading_size": "large",
+        "uppercase": true,
+        "color_scheme": "scheme-2"
+      },
+      "blocks": [
+        {
+          "type": "product_card",
+          "settings": {}
+        },
+        {
+          "type": "product_card",
+          "settings": {}
+        },
+        {
+          "type": "product_card",
+          "settings": {}
+        }
+      ]
+    },
+    {
+      "name": "t:sp_hero.preset_floating",
+      "settings": {
+        "layout": "floating",
+        "color_scheme": "scheme-1",
+        "heading_size": "large"
+      },
+      "blocks": [
+        {
+          "type": "product_card",
+          "settings": {
+            "size": "medium"
+          }
+        },
+        {
+          "type": "product_card",
+          "settings": {
+            "size": "large"
+          }
+        },
+        {
+          "type": "product_card",
+          "settings": {
+            "size": "small"
+          }
+        },
+        {
+          "type": "product_card",
+          "settings": {
+            "size": "medium"
+          }
+        }
+      ]
+    },
+    {
+      "name": "t:sp_hero.preset_split",
+      "settings": {
+        "layout": "split",
+        "content_position": "bottom_left",
+        "color_scheme": "scheme-1",
+        "uppercase": true
+      }
     }
   ]
 }

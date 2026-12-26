@@ -37,7 +37,7 @@
 
 .sp-hero__overlay {
   z-index: -1;
-  background-color: rgb(0 0 0 / var(--sp-hero-overlay));
+  background-color: rgb(var(--color-scrim) / var(--sp-hero-overlay));
 }
 
 /* Text */
@@ -418,7 +418,7 @@
 }
 
 .sp-hero__float-sale {
-  color: #d9534f;
+  color: var(--color-sale);
 }
 
 @supports (animation-timeline: view()) {
@@ -443,6 +443,46 @@
   }
 }
 
+/* Text on one half, media on the other, thin grid lines across both.
+   Small screens stack media, text and cards as bordered blocks. */
+.sp-hero--split {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-foreground);
+}
+
+.sp-hero--split .sp-hero__media {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  order: 1;
+  height: var(--sp-hero-height);
+}
+
+.sp-hero--split .sp-hero__inner {
+  order: 2;
+  padding: 2rem var(--page-margin);
+  border-block-start: 1px solid var(--color-foreground);
+}
+
+.sp-hero--split .sp-hero__secondary {
+  order: 3;
+  display: block;
+  overflow: hidden;
+  border-block-start: 1px solid var(--color-foreground);
+}
+
+.sp-hero__secondary-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.sp-hero__lines {
+  display: none;
+}
+
 /* Floating cards: a row under the text on small screens, placed freely from 750px */
 .sp-hero__cards {
   display: none;
@@ -460,6 +500,33 @@
 .sp-hero__card {
   flex: 0 0 min(var(--sp-card-width), 45vw);
 }
+
+.sp-hero__card--product {
+  min-width: 0;
+  padding-block-start: 2.5rem;
+}
+
+.sp-hero--cards-scatter .sp-hero__cards {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sp-hero--cards-scatter .sp-hero__card {
+  position: absolute;
+  width: min(var(--sp-card-width), 38vw);
+  pointer-events: auto;
+}
+
+.sp-hero--cards-scatter .sp-hero__card--top_left { top: 6rem; inset-inline-start: 6%; }
+.sp-hero--cards-scatter .sp-hero__card--top_right { top: 6rem; inset-inline-end: 6%; }
+.sp-hero--cards-scatter .sp-hero__card--middle_left { top: 55%; inset-inline-start: 4%; }
+.sp-hero--cards-scatter .sp-hero__card--middle_right { top: 55%; inset-inline-end: 4%; }
+.sp-hero--cards-scatter .sp-hero__card--bottom_left { bottom: 3%; inset-inline-start: 8%; }
+.sp-hero--cards-scatter .sp-hero__card--bottom_right { bottom: 3%; inset-inline-end: 8%; }
 
 .sp-hero__card-inner {
   display: block;
@@ -524,7 +591,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background-color: rgb(0 0 0 / 45%);
+  background-color: rgb(var(--color-scrim) / 45%);
   color: #fff;
   cursor: pointer;
 }
@@ -573,6 +640,56 @@
 
   .sp-hero__float-item--large {
     width: 34vw;
+  }
+
+  /* Split layout, from 750px: text on the left half, media on the right half */
+  /* Tall enough that the small image (a fixed share of the width) never reaches the text at the bottom */
+  .sp-hero--split {
+    display: grid;
+    min-height: max(var(--sp-hero-height-desktop), calc(28vw + 29rem));
+  }
+
+  .sp-hero--split .sp-hero__media {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 50% 0;
+    height: auto;
+  }
+
+  .sp-hero--split .sp-hero__inner {
+    position: relative;
+    z-index: 1;
+    width: 50%;
+    padding: calc(var(--sp-hero-pad-y-desktop) + var(--sp-hero-top)) 4rem var(--sp-hero-pad-y-desktop);
+    border: 0;
+  }
+
+  /* The small image is sized and placed in percentages of the section, so it keeps its place against the grid lines */
+  .sp-hero--split .sp-hero__secondary {
+    position: absolute;
+    inset-inline-start: var(--sp-split-x);
+    top: var(--sp-split-y);
+    z-index: 1;
+    width: var(--sp-split-w);
+    border: 1px solid var(--color-foreground);
+    translate: 0 -50%;
+  }
+
+  .sp-hero--split .sp-hero__secondary-image {
+    aspect-ratio: 5 / 7;
+  }
+
+  .sp-hero--lines .sp-hero__lines {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--color-foreground), var(--color-foreground)) 25% 0 / 1px 50% no-repeat,
+      linear-gradient(var(--color-foreground), var(--color-foreground)) 50% 0 / 1px 100% no-repeat,
+      linear-gradient(var(--color-foreground), var(--color-foreground)) 75% 0 / 1px 100% no-repeat,
+      linear-gradient(var(--color-foreground), var(--color-foreground)) 0 50% / 100% 1px no-repeat;
   }
 
   .sp-hero__card--top_left {
@@ -719,5 +836,47 @@
 @media (prefers-reduced-motion: reduce) {
   .sp-hero__dot::before {
     transition: none;
+  }
+}
+
+/* Cards that hang below the hero and drift on scroll (full media layout) */
+.sp-hero--overhang {
+  z-index: 2;
+  overflow: visible;
+}
+
+.sp-hero--overhang .sp-hero__media {
+  overflow: hidden;
+}
+
+.sp-hero--overhang .sp-hero__card--bottom_left,
+.sp-hero--overhang .sp-hero__card--bottom_right {
+  bottom: calc(5% - 5rem);
+}
+
+@media screen and (max-width: 749px) {
+  .sp-hero--overhang.sp-hero--cards-scatter .sp-hero__card--bottom_left,
+  .sp-hero--overhang.sp-hero--cards-scatter .sp-hero__card--bottom_right {
+    bottom: calc(3% - 2.5rem);
+  }
+}
+
+@keyframes sp-hero-drift {
+  from {
+    transform: translateY(var(--sp-drift));
+  }
+
+  to {
+    transform: translateY(calc(var(--sp-drift) * -1));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sp-hero--drift .sp-hero__card {
+      animation: sp-hero-drift linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
   }
 }

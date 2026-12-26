@@ -68,3 +68,36 @@ a {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Skip link: visible only while it has keyboard focus */
+.sp-skip-link {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  transform: translateY(-120%);
+}
+
+.sp-skip-link:focus {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Section heading sizes shared by content sections */
+.sp-heading--small {
+  font-size: calc(clamp(1.5rem, 1.3rem + 0.8vw, 2rem) * var(--font-heading--scale));
+}
+
+.sp-heading--medium {
+  font-size: calc(clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem) * var(--font-heading--scale));
+}
+
+.sp-heading--large {
+  font-size: calc(clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem) * var(--font-heading--scale));
+}
