@@ -23,6 +23,11 @@
         "video": "shopify://files/videos/54e7de2b14dd3116ba45a29c0196b8a8.mp4",
         "show_pause": false,
         "overlay_opacity": 20,
+        "show_grid_lines": true,
+        "secondary_link": "",
+        "split_card_width": 20,
+        "split_card_x": 15,
+        "split_card_y": 45,
         "card_width": 30,
         "show_caption": true,
         "heading_blend": true,
@@ -48,12 +53,64 @@
         "height_mobile": "70",
         "padding_y": 64,
         "padding_y_mobile": 40,
-        "show_cards_mobile": false
+        "show_cards_mobile": false,
+        "cards_motion": "static"
+      }
+    },
+    "sp_spacer_LXb3Ld": {
+      "type": "sp-spacer",
+      "name": "t:sp_spacer.name",
+      "settings": {
+        "height_desktop": 64,
+        "height_mobile": 32,
+        "show_background": false,
+        "color_scheme": ""
+      }
+    },
+    "sp_best_sellers_BTUtPM": {
+      "type": "sp-best-sellers",
+      "name": "t:sp_best.preset_grid",
+      "settings": {
+        "eyebrow": "Shop",
+        "heading": "Best sellers",
+        "heading_tag": "h2",
+        "heading_size": "medium",
+        "description": "",
+        "button_label": "View all",
+        "button_link": "",
+        "content_alignment": "start",
+        "collection": "automated-collection",
+        "products_count": 8,
+        "layout": "slider",
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "gap": 24,
+        "show_arrows": true,
+        "loop": false,
+        "arrows_position": "overlay",
+        "image_ratio": "square",
+        "card_align": "center",
+        "show_vendor": false,
+        "show_badges": true,
+        "show_percent": false,
+        "hover_image": false,
+        "card_style": "plain",
+        "show_rating": false,
+        "badge_round": false,
+        "show_tags": false,
+        "card_button": "",
+        "show_subtitle": false,
+        "color_scheme": "",
+        "container_width": "page",
+        "padding_top": 64,
+        "padding_bottom": 64
       }
     }
   },
   "order": [
     "main",
-    "sp_hero_zFB46T"
+    "sp_hero_zFB46T",
+    "sp_spacer_LXb3Ld",
+    "sp_best_sellers_BTUtPM"
   ]
 }
