@@ -16,9 +16,52 @@
     },
     "sp_hero_zFB46T": {
       "type": "sp-hero",
+      "blocks": {
+        "card_Ac4GCY": {
+          "type": "card",
+          "settings": {
+            "product": "the-3p-fulfilled-snowboard",
+            "image": "shopify://shop_images/2_1.webp",
+            "title": "",
+            "subtitle": "",
+            "link": "shopify://collections/automated-collection",
+            "position": "bottom_right",
+            "width": 220
+          }
+        },
+        "card_bYUFYT": {
+          "type": "card",
+          "settings": {
+            "product": "the-collection-snowboard-hydrogen",
+            "image": "shopify://shop_images/2_1.webp",
+            "title": "",
+            "subtitle": "",
+            "link": "shopify://collections",
+            "position": "bottom_right",
+            "width": 220
+          }
+        },
+        "card_hBnYPf": {
+          "type": "card",
+          "settings": {
+            "product": "the-compare-at-price-snowboard",
+            "image": "shopify://shop_images/2_1.webp",
+            "title": "",
+            "subtitle": "",
+            "link": "shopify://collections/automated-collection",
+            "position": "bottom_right",
+            "width": 220
+          }
+        }
+      },
+      "block_order": [
+        "card_Ac4GCY",
+        "card_bYUFYT",
+        "card_hBnYPf"
+      ],
       "name": "t:sp_hero.name",
       "settings": {
-        "layout": "full_media",
+        "layout": "floating",
         "color_scheme": "",
         "video": "shopify://files/videos/54e7de2b14dd3116ba45a29c0196b8a8.mp4",
         "show_pause": false,
@@ -67,39 +110,84 @@
         "color_scheme": ""
       }
     },
-    "sp_best_sellers_BTUtPM": {
-      "type": "sp-best-sellers",
-      "name": "t:sp_best.preset_grid",
+    "sp_shop_by_dMBEx4": {
+      "type": "sp-shop-by",
+      "blocks": {
+        "collection_yJKyhw": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "image": "shopify://shop_images/Frame_1739333908_2.webp",
+            "title": "Shop the first",
+            "subtitle": "",
+            "link": ""
+          }
+        },
+        "collection_iCGyRM": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title": "Shop the second",
+            "subtitle": "",
+            "link": ""
+          }
+        },
+        "collection_kXUYiy": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "title": "Shop the third",
+            "subtitle": "",
+            "link": ""
+          }
+        },
+        "collection_biknGX": {
+          "type": "collection",
+          "settings": {
+            "collection": "",
+            "image": "shopify://shop_images/cd4fcd333d2d2c517ca600e6ee9efbbaf896fded.jpg",
+            "title": "",
+            "subtitle": "",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "collection_yJKyhw",
+        "collection_iCGyRM",
+        "collection_kXUYiy",
+        "collection_biknGX"
+      ],
+      "name": "t:sp_shop_by.preset_round",
       "settings": {
-        "eyebrow": "Shop",
-        "heading": "Best sellers",
+        "eyebrow": "",
+        "heading": "Shop by collection",
         "heading_tag": "h2",
         "heading_size": "medium",
         "description": "",
-        "button_label": "View all",
-        "button_link": "",
-        "content_alignment": "start",
-        "collection": "automated-collection",
-        "products_count": 8,
+        "content_alignment": "center",
         "layout": "slider",
-        "columns_desktop": 4,
+        "columns_desktop": 3,
         "columns_mobile": "2",
-        "gap": 24,
+        "gap": 32,
         "show_arrows": true,
         "loop": false,
-        "arrows_position": "overlay",
-        "image_ratio": "square",
-        "card_align": "center",
-        "show_vendor": false,
-        "show_badges": true,
-        "show_percent": false,
-        "hover_image": false,
-        "card_style": "plain",
-        "show_rating": false,
-        "badge_round": false,
-        "show_tags": false,
-        "card_button": "",
+        "image_ratio": "4 / 5",
+        "image_shape": "circle",
+        "image_radius": 0,
+        "text_position": "below",
+        "text_align": "center",
+        "overlay_opacity": 25,
+        "title_size": "small",
+        "text_size": "small",
+        "title_style": "plain",
+        "title_case": "uppercase",
+        "content_padding": 24,
         "show_subtitle": false,
+        "show_count": false,
+        "cta_mode": "none",
+        "cta_label": "Shop collection",
+        "hover_zoom": true,
         "color_scheme": "",
         "container_width": "page",
         "padding_top": 64,
@@ -111,6 +199,6 @@
     "main",
     "sp_hero_zFB46T",
     "sp_spacer_LXb3Ld",
-    "sp_best_sellers_BTUtPM"
+    "sp_shop_by_dMBEx4"
   ]
 }
