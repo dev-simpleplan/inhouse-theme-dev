@@ -101,3 +101,7 @@ main:focus {
 .sp-heading--large {
   font-size: calc(clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem) * var(--font-heading--scale));
 }
+
+.sp-heading--xlarge {
+  font-size: calc(clamp(2.75rem, 1.6rem + 5vw, 6rem) * var(--font-heading--scale));
+}

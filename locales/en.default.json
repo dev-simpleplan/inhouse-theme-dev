@@ -57,7 +57,13 @@
       "regular_price": "Regular price",
       "sale_price": "Sale price",
       "percent_off": "{{ percent }}% off",
-      "rating": "{{ rating }} out of 5 stars"
+      "rating": "{{ rating }} out of 5 stars",
+      "in_stock": "In stock",
+      "added": "Added to your cart",
+      "add_error": "Could not add this product. Try again.",
+      "quick_add": "Add {{ title }} to your cart",
+      "choose_options": "Choose options",
+      "choose_options_for": "Choose options for {{ title }}"
     }
   },
   "header": {
@@ -108,7 +114,24 @@
     "threads": "Threads"
   },
   "general": {
-    "skip_to_content": "Skip to content"
+    "skip_to_content": "Skip to content",
+    "autoplay": {
+      "pause": "Pause automatic sliding",
+      "play": "Resume automatic sliding"
+    }
+  },
+  "blog_posts": {
+    "slider_label": "Blog posts",
+    "previous": "Previous",
+    "next": "Next",
+    "placeholder_title": "Blog post title",
+    "empty_hint": "Choose a blog to show its latest posts."
+  },
+  "statement": {
+    "empty_hint": "Add strip items to show the scrolling icons."
+  },
+  "text_cards": {
+    "empty_hint": "Add card blocks to fill this section."
   },
   "hover_list": {
     "placeholder_title": "Collection title",
@@ -133,5 +156,41 @@
     "shop_now": "Shop now",
     "view_all": "View all",
     "empty_hint": "Choose a collection in the section settings to show products."
+  },
+  "sp_product": {
+    "add_to_cart": "Add to cart",
+    "buy_now": "Buy it now",
+    "sold_out": "Sold out",
+    "unavailable": "Unavailable",
+    "in_stock": "In stock",
+    "added": "Added to your cart",
+    "error": "Could not add this to your cart. Please try again.",
+    "quantity": "Quantity",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "on_sale": "On sale",
+    "save": "Save {{ amount }} ({{ percent }}%)",
+    "read_more": "Read more",
+    "gallery": "Product images",
+    "previous": "Previous image",
+    "next": "Next image",
+    "show_image": "Show image {{ number }}",
+    "placeholder_title": "Example product",
+    "placeholder_text": "Choose a product in the section settings to show its photos, price and options here.",
+    "empty_hint": "No product chosen yet. Pick one in the section settings."
+  },
+  "sp_lookbook": {
+    "slider_label": "Products",
+    "previous": "Previous product",
+    "next": "Next product",
+    "go_to": "Show product {{ number }}",
+    "empty_hint": "Choose a collection in the section settings to show its products."
+  },
+  "sp_product_showcase": {
+    "slider_label": "Products",
+    "previous": "Previous product",
+    "next": "Next product",
+    "go_to": "Show product {{ number }}",
+    "empty_hint": "Choose a collection in the section settings to show its products."
   }
 }

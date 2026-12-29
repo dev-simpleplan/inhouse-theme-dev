@@ -288,6 +288,22 @@ sp-slider[data-static] .sp-shop__arrow {
   translate: 0 0;
 }
 
+/* Outlined button look (the whole tile is still the link) */
+.sp-shop--cta-button .sp-shop__cta {
+  justify-content: center;
+  min-width: 9rem;
+  padding: 0.875rem 2rem;
+  border: 1px solid currentcolor;
+  border-radius: var(--style-border-radius-buttons);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sp-shop--cta-button .sp-shop__cta .sp-icon {
+  display: none;
+}
+
 /* Touch screens have no hover, so the text stays visible */
 @media (hover: none) {
   .sp-shop--cta-hover .sp-shop__cta {

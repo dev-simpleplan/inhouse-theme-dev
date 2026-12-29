@@ -1,0 +1,526 @@
+/* Featured product: gallery + buy box, optional photo background and card. Also holds the gallery styles. */
+.sp-fp {
+  position: relative;
+  display: block;
+  overflow: clip;
+  padding-block: var(--sp-fp-pad-top-mobile) var(--sp-fp-pad-bottom-mobile);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.sp-fp__bg {
+  position: absolute;
+  inset: 0;
+}
+
+.sp-fp__bg-pin {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.sp-fp__bg-media {
+  position: absolute;
+  inset: 0;
+}
+
+.sp-fp__bg-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Pinned background: the photo stays on screen while the heading and product slide up over it.
+   The empty space above the content (intro height) is what shows the clean photo first.
+   Needs overflow: clip on .sp-fp (set above); overflow: hidden would stop the pin. */
+.sp-fp--pinned {
+  padding-block-start: calc(var(--sp-fp-intro) * 0.55vh);
+  padding-block-start: calc(var(--sp-fp-intro) * 0.55svh);
+}
+
+.sp-fp--pinned .sp-fp__bg-pin {
+  position: sticky;
+  inset-block-start: 0;
+  height: 100vh;
+  height: 100svh;
+}
+
+.sp-fp--pinned .sp-fp__bg-media {
+  inset-block: 0 auto;
+  height: 112%;
+  transform: translateY(calc(var(--sp-fp-p, 0) * -10%));
+  will-change: transform;
+}
+
+.sp-fp__scrim {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(var(--color-scrim) / var(--sp-fp-overlay));
+}
+
+.sp-fp__decor {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  inline-size: clamp(5rem, 14vw, 13rem);
+  pointer-events: none;
+}
+
+.sp-fp__decor img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sp-fp__inner {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  width: var(--content-width, 100%);
+  margin-inline: auto;
+}
+
+.sp-fp__inner--full {
+  width: 100%;
+}
+
+/* Heading */
+.sp-fp__head {
+  display: grid;
+  gap: 0.5rem;
+  text-align: start;
+}
+
+.sp-fp--head-center .sp-fp__head {
+  text-align: center;
+}
+
+.sp-fp--has-bg .sp-fp__head {
+  color: rgb(var(--color-on-media));
+}
+
+.sp-fp--has-bg .sp-fp__eyebrow {
+  opacity: 0.75;
+}
+
+.sp-fp__eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sp-fp__heading {
+  margin: 0;
+}
+
+/* Card: media + info */
+.sp-fp__card {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.sp-fp--card .sp-fp__card {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--style-border-radius-cards, 0);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.sp-fp__media {
+  position: relative;
+  min-width: 0;
+}
+
+.sp-fp__info {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.sp-fp--card .sp-fp__info {
+  padding: 1.5rem;
+}
+
+.sp-fp__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-fp__badge {
+  padding: 0.25rem 0.625rem;
+  background-color: var(--color-sale);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sp-fp__badge[hidden] {
+  display: none;
+}
+
+.sp-fp__tagline,
+.sp-fp__vendor {
+  margin: 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sp-fp__title {
+  margin: 0;
+}
+
+.sp-fp__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sp-fp__price {
+  font-size: 1.25rem;
+}
+
+.sp-fp__description {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.sp-fp__description a {
+  margin-inline-start: 0.25em;
+  color: inherit;
+}
+
+.sp-fp__details {
+  justify-self: start;
+}
+
+.sp-fp--align-center .sp-fp__info {
+  text-align: center;
+}
+
+.sp-fp--align-center .sp-fp__info .sp-price,
+.sp-fp--align-center .sp-fp__info .sp-fp__badges {
+  justify-content: center;
+}
+
+/* Benefit icons */
+.sp-fp__benefits {
+  display: flex;
+  gap: 1rem;
+  margin: 0.5rem 0 0;
+  padding: 0 0 0.25rem;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.sp-fp__benefits::-webkit-scrollbar {
+  display: none;
+}
+
+.sp-fp__benefit {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: center;
+  gap: 0.5rem;
+  inline-size: 5.5rem;
+  font-size: 0.8125rem;
+  text-align: center;
+  scroll-snap-align: start;
+}
+
+.sp-fp__benefit-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  overflow: hidden;
+  border: 1px solid var(--color-foreground);
+  border-radius: 50%;
+  background-color: var(--color-accent);
+}
+
+.sp-fp__benefit-icon img {
+  inline-size: 60%;
+  block-size: 60%;
+  object-fit: contain;
+}
+
+/* Gallery */
+.sp-gallery {
+  display: block;
+}
+
+.sp-gallery__stage {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sp-gallery__viewport {
+  position: relative;
+  min-width: 0;
+  background-color: color-mix(in srgb, var(--color-foreground) 6%, var(--color-background));
+}
+
+.sp-gallery__track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.sp-gallery__track::-webkit-scrollbar {
+  display: none;
+}
+
+.sp-gallery__slide {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: var(--sp-fp-ratio, 1 / 1);
+  scroll-snap-align: start;
+}
+
+.sp-gallery__slide img,
+.sp-gallery__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-gallery__placeholder {
+  fill: currentcolor;
+  opacity: 0.45;
+}
+
+.sp-gallery__arrows {
+  position: absolute;
+  inset-block-end: 1rem;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.sp-gallery__arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--color-foreground);
+  border-radius: var(--style-border-radius-buttons);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.sp-gallery__arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sp-gallery__arrow .sp-icon {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.sp-gallery__arrow--prev .sp-icon {
+  rotate: 180deg;
+}
+
+[dir='rtl'] .sp-gallery__arrow .sp-icon {
+  rotate: 180deg;
+}
+
+[dir='rtl'] .sp-gallery__arrow--prev .sp-icon {
+  rotate: 0deg;
+}
+
+.sp-gallery__thumbs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sp-gallery__thumb {
+  flex: 0 0 4.5rem;
+  inline-size: 4.5rem;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--sp-fp-radius, 0);
+  background: none;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.sp-gallery__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-gallery__thumb.is-active,
+.sp-gallery__thumb:hover {
+  border-color: var(--color-foreground);
+  opacity: 1;
+}
+
+/* Media styles */
+.sp-fp--style-framed .sp-gallery__viewport,
+.sp-fp--style-offset .sp-gallery__viewport,
+.sp-fp--style-framed .sp-gallery__thumb,
+.sp-fp--style-offset .sp-gallery__thumb {
+  border: 2px solid var(--color-foreground);
+}
+
+.sp-fp--style-framed .sp-gallery__viewport,
+.sp-fp--style-offset .sp-gallery__viewport {
+  border-radius: var(--sp-fp-radius, 0);
+}
+
+.sp-fp--style-framed .sp-gallery__track,
+.sp-fp--style-offset .sp-gallery__track {
+  border-radius: inherit;
+}
+
+.sp-fp--style-offset .sp-gallery__viewport {
+  box-shadow: 0.625rem 0.625rem 0 var(--color-accent);
+}
+
+.sp-fp--style-offset .sp-gallery__thumb {
+  box-shadow: 0.25rem 0.25rem 0 var(--color-accent);
+}
+
+[dir='rtl'] .sp-fp--style-offset .sp-gallery__viewport {
+  box-shadow: -0.625rem 0.625rem 0 var(--color-accent);
+}
+
+[dir='rtl'] .sp-fp--style-offset .sp-gallery__thumb {
+  box-shadow: -0.25rem 0.25rem 0 var(--color-accent);
+}
+
+.sp-fp--style-offset .sp-button {
+  box-shadow: 0.25rem 0.25rem 0 var(--color-accent);
+}
+
+[dir='rtl'] .sp-fp--style-offset .sp-button {
+  box-shadow: -0.25rem 0.25rem 0 var(--color-accent);
+}
+
+/* Desktop */
+@media (min-width: 750px) {
+  .sp-fp {
+    padding-block: var(--sp-fp-pad-top) var(--sp-fp-pad-bottom);
+  }
+
+  .sp-fp.sp-fp--pinned {
+    padding-block-start: calc(var(--sp-fp-intro) * 1vh);
+    padding-block-start: calc(var(--sp-fp-intro) * 1svh);
+  }
+
+  .sp-fp__inner {
+    gap: 2.5rem;
+  }
+
+  .sp-fp__card {
+    grid-template-columns: var(--sp-fp-media) var(--sp-fp-info);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .sp-fp--card .sp-fp__card {
+    gap: 0;
+    align-items: stretch;
+  }
+
+  .sp-fp--card .sp-fp__info {
+    padding: clamp(2rem, 4vw, 4rem);
+  }
+
+  .sp-fp--media-end .sp-fp__media {
+    order: 2;
+  }
+
+  .sp-fp--card .sp-gallery__viewport,
+  .sp-fp--card .sp-gallery,
+  .sp-fp--card .sp-gallery__stage {
+    block-size: 100%;
+  }
+
+  .sp-fp--card .sp-gallery__track,
+  .sp-fp--card .sp-gallery__slide {
+    block-size: 100%;
+  }
+
+  .sp-fp--card .sp-gallery__slide {
+    aspect-ratio: auto;
+    min-height: 24rem;
+  }
+
+  .sp-fp--thumbs-start .sp-gallery__stage {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .sp-fp--thumbs-start .sp-gallery__thumbs {
+    flex-direction: column;
+    order: -1;
+    overflow: visible;
+  }
+
+  .sp-fp--thumbs-overlap .sp-gallery__thumbs {
+    position: absolute;
+    inset-block-start: 2rem;
+    inset-inline-end: -2.25rem;
+    z-index: 1;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .sp-fp--thumbs-overlap.sp-fp--media-end .sp-gallery__thumbs {
+    inset-inline: -2.25rem auto;
+  }
+
+  .sp-fp--thumbs-overlap .sp-gallery__thumb {
+    flex-basis: 4.5rem;
+    border-color: var(--color-background);
+    border-width: 3px;
+    opacity: 1;
+  }
+
+  .sp-fp--thumbs-overlap .sp-gallery__thumb.is-active {
+    border-color: var(--color-foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-gallery__thumb {
+    transition: none;
+  }
+
+  .sp-fp--pinned .sp-fp__bg-media {
+    transform: none;
+    will-change: auto;
+  }
+}

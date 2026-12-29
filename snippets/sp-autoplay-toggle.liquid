@@ -1,0 +1,54 @@
+{% doc %}
+  Pause / play button for a slider that moves by itself. Put it inside the <sp-slider> that has data-autoplay;
+  sp-slider.js wires it up (it flips aria-pressed and the accessible name) and hides it for shoppers who prefer reduced motion.
+
+  @example
+  {% render 'sp-autoplay-toggle' %}
+{% enddoc %}
+
+<button
+  type="button"
+  class="sp-autoplay-toggle"
+  data-sp-autoplay-toggle
+  aria-pressed="false"
+  aria-label="{{ 'general.autoplay.pause' | t }}"
+  data-label-pause="{{ 'general.autoplay.pause' | t }}"
+  data-label-play="{{ 'general.autoplay.play' | t }}"
+>
+  {% render 'sp-icon', name: 'pause' %}
+  {% render 'sp-icon', name: 'play' %}
+</button>
+
+{% stylesheet %}
+  .sp-autoplay-toggle {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding: 0;
+    border: 1px solid currentcolor;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .sp-autoplay-toggle .sp-icon {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+
+  .sp-autoplay-toggle .sp-icon--play,
+  .sp-autoplay-toggle[aria-pressed='true'] .sp-icon--pause {
+    display: none;
+  }
+
+  .sp-autoplay-toggle[aria-pressed='true'] .sp-icon--play {
+    display: block;
+  }
+
+  .sp-autoplay-toggle:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 3px;
+  }
+{% endstylesheet %}

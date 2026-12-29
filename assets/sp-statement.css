@@ -1,0 +1,247 @@
+.sp-stmt {
+  position: relative;
+  display: block;
+  color: var(--color-foreground);
+}
+
+/* Photo strip along the top, hidden behind the edge shape */
+.sp-stmt__band {
+  position: relative;
+  overflow: hidden;
+  height: var(--sp-stmt-band-mobile);
+  background-color: var(--color-background);
+}
+
+.sp-stmt__band img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-stmt__body {
+  position: relative;
+  padding-block: var(--sp-stmt-pad-top-mobile) 0;
+  background-color: var(--color-background);
+}
+
+/* The shaped edge sits on top of the body and shows what is behind it (the photo strip) */
+.sp-stmt__edge {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(100% - 1px);
+  height: var(--sp-stmt-edge-mobile);
+  background-color: var(--color-background);
+  mask-repeat: repeat-x;
+  mask-position: center bottom;
+}
+
+.sp-stmt--edge-scallop .sp-stmt__edge {
+  mask-image: radial-gradient(circle at 50% 100%, #000 calc(var(--sp-stmt-edge-mobile) - 0.5px), transparent var(--sp-stmt-edge-mobile));
+  mask-size: calc(var(--sp-stmt-edge-mobile) * 2) var(--sp-stmt-edge-mobile);
+}
+
+.sp-stmt--edge-zigzag .sp-stmt__edge {
+  mask-image: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg);
+  mask-size: calc(var(--sp-stmt-edge-mobile) * 2) var(--sp-stmt-edge-mobile);
+}
+
+.sp-stmt--edge-wave .sp-stmt__edge {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 20V12C16 0 34 0 50 12C66 24 84 24 100 12V20Z'/%3E%3C/svg%3E");
+  mask-size: calc(var(--sp-stmt-edge-mobile) * 5) var(--sp-stmt-edge-mobile);
+}
+
+.sp-stmt__content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-items: center;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: var(--page-margin);
+  padding-block-end: var(--sp-stmt-pad-bottom-mobile);
+  text-align: center;
+}
+
+.sp-stmt--align-start .sp-stmt__content {
+  align-items: flex-start;
+  margin-inline: 0;
+  text-align: start;
+}
+
+.sp-stmt--align-end .sp-stmt__content {
+  align-items: flex-end;
+  margin-inline: auto 0;
+  text-align: end;
+}
+
+.sp-stmt__eyebrow {
+  margin: 0;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sp-stmt__heading {
+  margin: 0;
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight);
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+/* Sticker: a tilted oval stamp */
+.sp-stmt__sticker {
+  position: absolute;
+  inset-block-start: calc(var(--sp-stmt-edge-mobile) * 0.4);
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 4.75rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 50%;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-heading--family);
+  font-size: 0.9375rem;
+  line-height: 1.05;
+  rotate: var(--sp-stmt-rotate);
+  text-align: center;
+}
+
+/* On small screens the sticker gets its own space above the text */
+.sp-stmt--sticker .sp-stmt__body {
+  padding-block-start: calc(var(--sp-stmt-pad-top-mobile) + 3.5rem);
+}
+
+.sp-stmt__sticker--end {
+  inset-inline-end: var(--page-margin);
+}
+
+.sp-stmt__sticker--start {
+  inset-inline-start: var(--page-margin);
+}
+
+/* Strip of icons and short labels */
+.sp-stmt__marquee {
+  display: block;
+  margin-block-start: 1rem;
+  overflow: hidden;
+}
+
+.sp-stmt__marquee--line {
+  border-block-start: 2px solid var(--color-foreground);
+}
+
+.sp-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: sp-marquee var(--sp-stmt-duration, 40s) linear infinite;
+}
+
+.sp-stmt__marquee:hover .sp-marquee__track {
+  animation-play-state: paused;
+}
+
+.sp-marquee__group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  margin: 0;
+  padding: 1rem 0;
+  list-style: none;
+}
+
+.sp-stmt__item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding-inline: 1.5rem;
+  white-space: nowrap;
+}
+
+.sp-stmt__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+}
+
+.sp-stmt--icon-circle .sp-stmt__icon {
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+}
+
+.sp-stmt__icon img {
+  display: block;
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+}
+
+.sp-stmt__hint {
+  margin: 1rem var(--page-margin) 0;
+  padding: 1rem;
+  border: 1px dashed var(--color-border);
+  text-align: center;
+}
+
+@keyframes sp-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+[dir='rtl'] .sp-marquee__track {
+  animation-direction: reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-marquee__track {
+    animation: none;
+  }
+
+  .sp-stmt__marquee {
+    overflow-x: auto;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .sp-stmt__band {
+    height: var(--sp-stmt-band);
+  }
+
+  .sp-stmt__body,
+  .sp-stmt--sticker .sp-stmt__body {
+    padding-block-start: var(--sp-stmt-pad-top);
+  }
+
+  .sp-stmt__edge {
+    height: var(--sp-stmt-edge);
+  }
+
+  .sp-stmt--edge-scallop .sp-stmt__edge {
+    mask-image: radial-gradient(circle at 50% 100%, #000 calc(var(--sp-stmt-edge) - 0.5px), transparent var(--sp-stmt-edge));
+    mask-size: calc(var(--sp-stmt-edge) * 2) var(--sp-stmt-edge);
+  }
+
+  .sp-stmt--edge-zigzag .sp-stmt__edge {
+    mask-size: calc(var(--sp-stmt-edge) * 2) var(--sp-stmt-edge);
+  }
+
+  .sp-stmt--edge-wave .sp-stmt__edge {
+    mask-size: calc(var(--sp-stmt-edge) * 5) var(--sp-stmt-edge);
+  }
+
+  .sp-stmt__content {
+    padding-block-end: var(--sp-stmt-pad-bottom);
+  }
+
+  .sp-stmt__sticker {
+    inset-block-start: calc(var(--sp-stmt-edge) * 0.4);
+    width: 11rem;
+    height: 8rem;
+    font-size: 1.5rem;
+  }
+}

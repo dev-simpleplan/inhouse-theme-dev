@@ -1,0 +1,182 @@
+{{ 'sp-text-cards.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign s = section.settings
+  assign has_header = false
+  if s.eyebrow != blank or s.heading != blank
+    assign has_header = true
+  endif
+  assign pad_top_mobile = s.padding_top | times: 0.6 | round
+  assign pad_bottom_mobile = s.padding_bottom | times: 0.6 | round
+  assign cols_mobile = s.columns_mobile
+%}
+
+<div
+  class="sp-cards full-width sp-color-{{ s.color_scheme }} sp-cards--align-{{ s.content_alignment }} sp-cards--text-{{ s.card_align }}{% if s.background_image != blank and s.background_repeat %} sp-cards--pattern{% endif %}"
+  style="--sp-cards-cols: {{ s.columns_desktop }}; --sp-cards-cols-mobile: {{ cols_mobile }}; --sp-cards-gap: {{ s.gap }}px; --sp-cards-border: {{ s.card_border }}px; --sp-cards-radius: {{ s.card_radius }}px; --sp-cards-shadow: {{ s.shadow_offset }}px; --sp-cards-pad: {{ s.card_padding }}px; --sp-cards-pad-top: {{ s.padding_top }}px; --sp-cards-pad-bottom: {{ s.padding_bottom }}px; --sp-cards-pad-top-mobile: {{ pad_top_mobile }}px; --sp-cards-pad-bottom-mobile: {{ pad_bottom_mobile }}px;{% if s.background_image != blank %} --sp-cards-bg: url('{{ s.background_image | image_url: width: 1600 }}');{% endif %}"
+>
+  <div class="sp-cards__inner{% if s.container_width == 'full' %} sp-cards__inner--full{% endif %}">
+    {% if has_header %}
+      <header class="sp-cards__header">
+        {% if s.eyebrow != blank %}<p class="sp-cards__eyebrow">{{ s.eyebrow | escape }}</p>{% endif %}
+        {% if s.heading != blank %}
+          <{{ s.heading_tag }} class="sp-cards__heading sp-heading--{{ s.heading_size }}">{{ s.heading | escape }}</{{ s.heading_tag }}>
+        {% endif %}
+      </header>
+    {% endif %}
+
+    {% if section.blocks.size == 0 %}
+      {% if request.design_mode %}<p class="sp-cards__empty">{{ 'text_cards.empty_hint' | t }}</p>{% endif %}
+    {% else %}
+      <ul class="sp-cards__list" role="list">
+        {% for block in section.blocks %}
+          {% assign b = block.settings %}
+          <li class="sp-cards__item sp-color-{{ s.card_color_scheme }}" {{ block.shopify_attributes }}>
+            <div class="sp-cards__card">
+              {% if b.image != blank %}
+                <div class="sp-cards__icon">
+                  {{ b.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '80, 120, 160, 240', sizes: '80px', alt: b.image.alt }}
+                </div>
+              {% endif %}
+              {% if b.heading != blank %}<h3 class="sp-cards__title">{{ b.heading | escape }}</h3>{% endif %}
+              {% if b.text != blank %}<div class="sp-cards__text">{{ b.text }}</div>{% endif %}
+              {% render 'sp-button', label: b.button_label, url: b.button_link, style: 'secondary' %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sp_text_cards.name",
+  "tag": "section",
+  "class": "sp-text-cards-section",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "header", "content": "t:sp_text_cards.heading_group" },
+    { "type": "text", "id": "eyebrow", "label": "t:sp_text_cards.eyebrow" },
+    { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Why choose us" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:sp_text_cards.heading_tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
+      ],
+      "default": "h2",
+      "info": "t:sp_text_cards.heading_tag_info"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sp_text_cards.heading_size",
+      "options": [
+        { "value": "small", "label": "t:options.size.small" },
+        { "value": "medium", "label": "t:options.size.medium" },
+        { "value": "large", "label": "t:options.size.large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "t:sp_text_cards.content_alignment",
+      "options": [
+        { "value": "start", "label": "t:sp_text_cards.align_start" },
+        { "value": "center", "label": "t:sp_text_cards.align_center" },
+        { "value": "end", "label": "t:sp_text_cards.align_end" }
+      ],
+      "default": "center"
+    },
+
+    { "type": "header", "content": "t:sp_text_cards.layout_group" },
+    { "type": "range", "id": "columns_desktop", "label": "t:sp_text_cards.columns_desktop", "min": 1, "max": 4, "step": 1, "default": 3 },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "t:sp_text_cards.columns_mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "1"
+    },
+    { "type": "range", "id": "gap", "label": "t:sp_text_cards.gap", "min": 8, "max": 64, "step": 4, "unit": "px", "default": 32 },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "t:sp_text_cards.container_width",
+      "options": [
+        { "value": "page", "label": "t:sp_text_cards.width_page" },
+        { "value": "full", "label": "t:sp_text_cards.width_full" }
+      ],
+      "default": "page"
+    },
+
+    { "type": "header", "content": "t:sp_text_cards.card_group" },
+    { "type": "color_scheme", "id": "card_color_scheme", "label": "t:sp_text_cards.card_color_scheme", "default": "scheme-1" },
+    {
+      "type": "select",
+      "id": "card_align",
+      "label": "t:sp_text_cards.card_align",
+      "options": [
+        { "value": "start", "label": "t:sp_text_cards.align_start" },
+        { "value": "center", "label": "t:sp_text_cards.align_center" }
+      ],
+      "default": "center"
+    },
+    { "type": "range", "id": "card_padding", "label": "t:sp_text_cards.card_padding", "min": 12, "max": 64, "step": 4, "unit": "px", "default": 24 },
+    { "type": "range", "id": "card_border", "label": "t:sp_text_cards.card_border", "min": 0, "max": 6, "step": 1, "unit": "px", "default": 2 },
+    { "type": "range", "id": "card_radius", "label": "t:sp_text_cards.card_radius", "min": 0, "max": 48, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "shadow_offset", "label": "t:sp_text_cards.shadow_offset", "min": 0, "max": 32, "step": 2, "unit": "px", "default": 0, "info": "t:sp_text_cards.shadow_offset_info" },
+
+    { "type": "header", "content": "t:sp_text_cards.style_group" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sp_text_cards.color_scheme", "default": "scheme-2" },
+    { "type": "image_picker", "id": "background_image", "label": "t:sp_text_cards.background_image" },
+    { "type": "checkbox", "id": "background_repeat", "label": "t:sp_text_cards.background_repeat", "info": "t:sp_text_cards.background_repeat_info", "default": false, "visible_if": "{{ section.settings.background_image != blank }}" },
+    { "type": "range", "id": "padding_top", "label": "t:sp_spacing.padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "t:sp_spacing.padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "t:sp_text_cards.block_name",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "t:sp_text_cards.icon", "info": "t:sp_text_cards.icon_info" },
+        { "type": "text", "id": "heading", "label": "t:labels.heading", "default": "Card heading" },
+        { "type": "richtext", "id": "text", "label": "t:labels.text", "default": "<p>Write a short paragraph that supports the heading.</p>" },
+        { "type": "text", "id": "button_label", "label": "t:sp_text_cards.button_label" },
+        { "type": "url", "id": "button_link", "label": "t:sp_text_cards.button_link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sp_text_cards.preset_name",
+      "settings": { "heading": "Why choose us", "shadow_offset": 12 },
+      "blocks": [
+        { "type": "card" },
+        { "type": "card" },
+        { "type": "card" }
+      ]
+    },
+    {
+      "name": "t:sp_text_cards.preset_plain",
+      "settings": { "heading": "How it works", "card_border": 0, "shadow_offset": 0, "card_color_scheme": "scheme-2", "color_scheme": "scheme-1", "card_align": "start" },
+      "blocks": [
+        { "type": "card" },
+        { "type": "card" },
+        { "type": "card" }
+      ]
+    }
+  ]
+}
+{% endschema %}

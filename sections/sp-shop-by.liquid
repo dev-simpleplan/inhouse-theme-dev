@@ -78,7 +78,7 @@
 {% endcapture %}
 
 <div
-  class="sp-shop full-width sp-color-{{ s.color_scheme }} sp-shop--{{ s.layout }} sp-shop--align-{{ s.content_alignment }} sp-shop--text-{{ s.text_position }} sp-shop--tsize-{{ s.title_size }} sp-shop--ssize-{{ s.text_size }} sp-shop--cta-{{ s.cta_mode }} sp-shop--label-{{ s.title_style }} sp-shop--case-{{ s.title_case }} sp-shop--tile-align-{{ s.text_align }}{% if s.hover_zoom %} sp-shop--zoom{% endif %}"
+  class="sp-shop full-width sp-color-{{ s.color_scheme }} sp-shop--{{ s.layout }} sp-shop--align-{{ s.content_alignment }} sp-shop--text-{{ s.text_position }} sp-shop--tsize-{{ s.title_size }} sp-shop--ssize-{{ s.text_size }} sp-shop--cta-{{ s.cta_mode }} sp-shop--cta-{{ s.cta_style }} sp-shop--label-{{ s.title_style }} sp-shop--case-{{ s.title_case }} sp-shop--tile-align-{{ s.text_align }}{% if s.hover_zoom %} sp-shop--zoom{% endif %}"
   style="--sp-shop-cols: {{ s.columns_desktop }}; --sp-shop-cols-mobile: {{ cols_mobile }}; --sp-shop-gap: {{ s.gap }}px; --sp-shop-gap-mobile: {{ gap_mobile }}px; --sp-shop-overlay: {{ overlay_alpha }}; --sp-shop-content-pad: {{ s.content_padding }}px; --sp-shop-content-pad-mobile: {{ s.content_padding | at_most: 24 }}px; --sp-shop-ratio: {{ tile_ratio }}; --sp-shop-radius: {{ tile_radius }}; --sp-shop-pad-top: {{ s.padding_top }}px; --sp-shop-pad-bottom: {{ s.padding_bottom }}px; --sp-shop-pad-top-mobile: {{ pad_top_mobile }}px; --sp-shop-pad-bottom-mobile: {{ pad_bottom_mobile }}px;"
 >
   <div class="sp-shop__inner{% if s.container_width == 'full' %} sp-shop__inner--full{% endif %}">
@@ -313,6 +313,17 @@
       "info": "t:sp_shop_by.cta_info"
     },
     { "type": "text", "id": "cta_label", "label": "t:sp_shop_by.cta_label", "default": "Shop collection", "visible_if": "{{ section.settings.cta_mode != 'none' }}" },
+    {
+      "type": "select",
+      "id": "cta_style",
+      "label": "t:sp_shop_by.cta_style",
+      "options": [
+        { "value": "link", "label": "t:sp_shop_by.cta_style_link" },
+        { "value": "button", "label": "t:sp_shop_by.cta_style_button" }
+      ],
+      "default": "link",
+      "visible_if": "{{ section.settings.cta_mode != 'none' }}"
+    },
     { "type": "checkbox", "id": "hover_zoom", "label": "t:sp_shop_by.hover_zoom", "default": true },
 
     { "type": "header", "content": "t:sp_shop_by.style_group" },
@@ -338,7 +349,7 @@
         { "type": "collection", "id": "collection", "label": "t:sp_shop_by.collection" },
         { "type": "image_picker", "id": "image", "label": "t:sp_shop_by.image", "info": "t:sp_shop_by.image_info" },
         { "type": "text", "id": "title", "label": "t:sp_shop_by.title", "info": "t:sp_shop_by.title_info" },
-        { "type": "text", "id": "subtitle", "label": "t:sp_shop_by.subtitle" },
+        { "type": "textarea", "id": "subtitle", "label": "t:sp_shop_by.subtitle" },
         { "type": "url", "id": "link", "label": "t:sp_shop_by.link", "info": "t:sp_shop_by.link_info" }
       ]
     }
@@ -362,6 +373,14 @@
         { "type": "collection", "settings": { "title": "Collection two" } },
         { "type": "collection", "settings": { "title": "Collection three" } },
         { "type": "collection", "settings": { "title": "Collection four" } }
+      ]
+    },
+    {
+      "name": "t:sp_shop_by.preset_story",
+      "settings": { "layout": "grid", "columns_desktop": 2, "columns_mobile": "1", "gap": 16, "container_width": "full", "padding_top": 0, "padding_bottom": 0, "heading": "", "image_ratio": "1 / 1", "text_position": "below", "text_align": "center", "show_subtitle": true, "title_size": "medium", "text_size": "medium", "cta_mode": "always", "cta_style": "button", "cta_label": "Discover", "hover_zoom": false },
+      "blocks": [
+        { "type": "collection", "settings": { "title": "Our ingredients", "subtitle": "A short line about this story." } },
+        { "type": "collection", "settings": { "title": "Our story", "subtitle": "A short line about this story." } }
       ]
     },
     {

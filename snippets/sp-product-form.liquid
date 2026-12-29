@@ -1,0 +1,188 @@
+{% doc %}
+  Buy box for one product: option pickers, quantity, Add to cart and Buy it now.
+  Works without JavaScript (normal form post). `sp-product-form.js` adds variant switching and adding to the cart without leaving the page.
+  Used by the featured product section and meant for the product page too.
+
+  @param {product} product - Product to sell
+  @param {string} section_id - Id that ties the form to its price, gallery and badges
+  @param {string} [option_style] - 'buttons' (default) or 'dropdown'
+  @param {boolean} [show_quantity] - Show the quantity stepper
+  @param {boolean} [show_buy_now] - Show a Buy it now button that goes straight to checkout
+  @param {boolean} [show_stock] - Show the In stock / Sold out pill
+  @param {string} [note] - Short line beside the stock pill, for example "Free 60 day returns"
+  @param {string} [add_label] - Add to cart label. Blank uses the translated default. [price] becomes the variant price
+  @param {string} [buy_label] - Buy it now label. Blank uses the translated default
+  @param {string} [after_add] - 'stay' (default, shows a message) or 'cart' (goes to the cart page)
+  @param {boolean} [update_url] - Write the chosen variant into the page address (product page only)
+
+  @example
+  {% render 'sp-product-form', product: product, section_id: section.id, show_quantity: true %}
+{% enddoc %}
+
+{{ 'sp-product-form.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sp-product-form.js' | asset_url }}" defer></script>
+
+{% liquid
+  assign current = product.selected_or_first_available_variant
+  assign form_id = 'sp-pf-' | append: section_id
+  assign style_name = option_style | default: 'buttons'
+  assign price_text = current.price | money
+  if add_label != blank
+    assign add_template = add_label
+  else
+    assign add_template = 'sp_product.add_to_cart' | t
+  endif
+  assign add_text = add_template | replace: '[price]', price_text
+  if buy_label != blank
+    assign buy_text = buy_label
+  else
+    assign buy_text = 'sp_product.buy_now' | t
+  endif
+  assign can_buy = current.available
+  assign first_text = add_text
+  if current == blank
+    assign can_buy = false
+    assign first_text = 'sp_product.unavailable' | t
+  elsif current.available == false
+    assign first_text = 'sp_product.sold_out' | t
+  endif
+%}
+
+<sp-product-form
+  class="sp-pf"
+  data-section="{{ section_id }}"
+  data-add-url="{{ routes.cart_add_url }}.js"
+  data-cart-js-url="{{ routes.cart_url }}.js"
+  data-cart-url="{{ routes.cart_url }}"
+  data-checkout-url="{{ routes.root_url }}checkout"
+  data-after-add="{{ after_add | default: 'stay' }}"
+  data-money-format="{{ shop.money_format | escape }}"
+  data-add-label="{{ add_template | escape }}"
+  data-sold-out-label="{{ 'sp_product.sold_out' | t | escape }}"
+  data-unavailable-label="{{ 'sp_product.unavailable' | t | escape }}"
+  data-in-stock-label="{{ 'sp_product.in_stock' | t | escape }}"
+  data-added-label="{{ 'sp_product.added' | t | escape }}"
+  data-error-label="{{ 'sp_product.error' | t | escape }}"
+  data-save-template="{{ 'sp_product.save' | t: amount: '[amount]', percent: '[percent]' | escape }}"
+  {% if update_url %}
+    data-update-url
+  {% endif %}
+>
+  {% form 'product', product, id: form_id, novalidate: 'novalidate', class: 'sp-pf__form' %}
+    <input type="hidden" name="id" value="{{ current.id }}" data-sp-variant-id>
+
+    {% unless product.has_only_default_variant %}
+      {% for option in product.options_with_values %}
+        <fieldset class="sp-pf__option" data-sp-option>
+          <legend class="sp-pf__label">
+            {{ option.name | escape }}<span class="sp-pf__colon">:</span>
+            <span class="sp-pf__chosen" data-sp-chosen>{{ option.selected_value }}</span>
+          </legend>
+          {% if style_name == 'dropdown' %}
+            <div class="sp-pf__select-wrap">
+              <select class="sp-pf__select" name="options[{{ option.name | escape }}]" data-sp-input aria-label="{{ option.name | escape }}">
+                {% for value in option.values %}
+                  <option value="{{ value | escape }}"{% if value.selected %} selected{% endif %}>{{ value }}</option>
+                {% endfor %}
+              </select>
+              {% render 'sp-icon', name: 'chevron' %}
+            </div>
+          {% else %}
+            <div class="sp-pf__values">
+              {% for value in option.values %}
+                {% assign input_id = form_id | append: '-' | append: option.position | append: '-' | append: forloop.index %}
+                <input
+                  type="radio"
+                  class="sp-pf__radio"
+                  id="{{ input_id }}"
+                  name="options[{{ option.name | escape }}]"
+                  value="{{ value | escape }}"
+                  data-sp-input
+                  {% if value.selected %}
+                    checked
+                  {% endif %}
+                >
+                <label
+                  class="sp-pf__value{% if value.swatch %} sp-pf__value--swatch{% endif %}"
+                  for="{{ input_id }}"
+                >
+                  {% if value.swatch.image %}
+                    <span class="sp-pf__swatch" style="background-image: url('{{ value.swatch.image | image_url: width: 96 }}')"></span>
+                  {% elsif value.swatch.color %}
+                    <span class="sp-pf__swatch" style="background-color: {{ value.swatch.color }}"></span>
+                  {% endif %}
+                  <span class="{% if value.swatch %}sp-visually-hidden{% else %}sp-pf__value-text{% endif %}">{{ value }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </fieldset>
+      {% endfor %}
+    {% endunless %}
+
+    {% if show_stock or note != blank %}
+      <p class="sp-pf__meta">
+        {% if show_stock %}
+          <span class="sp-pf__stock{% unless can_buy %} sp-pf__stock--out{% endunless %}" data-sp-stock>
+            {%- if can_buy -%}
+              {{- 'sp_product.in_stock' | t -}}
+            {%- else -%}
+              {{- 'sp_product.sold_out' | t -}}
+            {%- endif -%}
+          </span>
+        {% endif %}
+        {% if note != blank %}<span class="sp-pf__note">{{ note | escape }}</span>{% endif %}
+      </p>
+    {% endif %}
+
+    <div class="sp-pf__row">
+      {% if show_quantity %}
+        <div class="sp-pf__qty">
+          <button type="button" class="sp-pf__qty-button" data-sp-qty-minus aria-label="{{ 'sp_product.decrease' | t }}">&minus;</button>
+          <input
+            class="sp-pf__qty-input"
+            type="number"
+            name="quantity"
+            value="1"
+            min="1"
+            inputmode="numeric"
+            aria-label="{{ 'sp_product.quantity' | t }}"
+            data-sp-qty
+          >
+          <button type="button" class="sp-pf__qty-button" data-sp-qty-plus aria-label="{{ 'sp_product.increase' | t }}">+</button>
+        </div>
+      {% endif %}
+      <button
+        type="submit"
+        name="add"
+        class="sp-button sp-pf__add {% if show_buy_now %}sp-button--secondary{% else %}sp-button--primary{% endif %}"
+        data-sp-add
+        {% unless can_buy %}
+          disabled
+        {% endunless %}
+      >
+        <span data-sp-add-label>{{ first_text }}</span>
+      </button>
+    </div>
+
+    {% if show_buy_now %}
+      <button
+        type="submit"
+        name="checkout"
+        class="sp-button sp-button--primary sp-pf__buy"
+        data-sp-buy
+        {% unless can_buy %}
+          disabled
+        {% endunless %}
+      >
+        {{ buy_text | escape }}
+      </button>
+    {% endif %}
+
+    <p class="sp-pf__message" role="status" aria-live="polite" data-sp-message></p>
+  {% endform %}
+
+  <script type="application/json" data-sp-variants>
+    {{ product.variants | json }}
+  </script>
+</sp-product-form>

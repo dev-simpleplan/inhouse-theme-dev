@@ -1,0 +1,246 @@
+/* Product form: options, quantity, buttons, stock pill. Colors come from the nearest color scheme. */
+.sp-pf {
+  display: block;
+}
+
+.sp-pf__form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* Options */
+.sp-pf__option {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sp-pf__label {
+  margin-block-end: 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.sp-pf__chosen {
+  opacity: 0.7;
+}
+
+.sp-pf__colon {
+  margin-inline-end: 0.25em;
+}
+
+.sp-pf__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sp-pf__radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sp-pf__value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-foreground);
+  border-radius: var(--style-border-radius-buttons);
+  background-color: transparent;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: var(--style-text-transform-buttons);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sp-pf__radio:checked + .sp-pf__value {
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+}
+
+.sp-pf__radio:focus-visible + .sp-pf__value {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 2px;
+}
+
+.sp-pf__radio[data-state='soldout'] + .sp-pf__value,
+.sp-pf__radio[data-state='unavailable'] + .sp-pf__value {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.sp-pf__value--swatch {
+  min-width: 0;
+  min-height: 0;
+  padding: 0.1875rem;
+  border-radius: 50%;
+}
+
+.sp-pf__swatch {
+  display: block;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-foreground) 25%, transparent);
+  border-radius: 50%;
+  background-position: center;
+  background-size: cover;
+}
+
+.sp-pf__value--swatch,
+.sp-pf__radio:checked + .sp-pf__value--swatch {
+  background-color: transparent;
+  color: inherit;
+}
+
+.sp-pf__radio:checked + .sp-pf__value--swatch {
+  border-width: 2px;
+}
+
+.sp-pf__select-wrap {
+  position: relative;
+}
+
+.sp-pf__select {
+  appearance: none;
+  inline-size: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 2.5rem 0.5rem 1rem;
+  border: 1px solid var(--color-foreground);
+  border-radius: var(--style-border-radius-buttons);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.sp-pf__select-wrap .sp-icon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0.875rem;
+  inline-size: 1rem;
+  block-size: 1rem;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+/* Stock pill and note */
+.sp-pf__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  margin: 0;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sp-pf__stock,
+.sp-pf__note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+}
+
+.sp-pf__stock {
+  background-color: color-mix(in srgb, var(--color-accent) 85%, #000);
+  color: #fff;
+}
+
+.sp-pf__stock::before {
+  content: '';
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-radius: 50%;
+  background-color: currentcolor;
+}
+
+.sp-pf__stock--out {
+  background-color: color-mix(in srgb, var(--color-foreground) 70%, var(--color-background));
+}
+
+.sp-pf__note {
+  flex: 1 1 auto;
+  justify-content: center;
+  background-color: color-mix(in srgb, var(--color-foreground) 8%, var(--color-background));
+}
+
+/* Quantity and buttons */
+.sp-pf__row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.sp-pf__qty {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--color-foreground);
+  border-radius: var(--style-border-radius-buttons);
+}
+
+.sp-pf__qty-button {
+  inline-size: 2.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.sp-pf__qty-input {
+  appearance: textfield;
+  inline-size: 2.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+
+.sp-pf__qty-input::-webkit-inner-spin-button,
+.sp-pf__qty-input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.sp-pf__add {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sp-pf__buy {
+  inline-size: 100%;
+}
+
+.sp-pf.is-busy .sp-pf__add,
+.sp-pf.is-busy .sp-pf__buy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.sp-pf__message {
+  min-height: 1.25em;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.sp-pf__message:empty {
+  display: none;
+}
+
+.sp-pf__message--error {
+  color: var(--color-sale);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-pf__value {
+    transition: none;
+  }
+}

@@ -1,0 +1,159 @@
+/* Photo with a big title. The title sticks to the bottom of the screen while the photo scrolls past it,
+   and can invert its colors over the photo (mix-blend-mode: difference). Pure CSS, no script. */
+.sp-pt {
+  display: block;
+  padding-block: var(--sp-pt-pad-top-mobile) var(--sp-pt-pad-bottom-mobile);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.sp-pt__stage {
+  position: relative;
+  display: grid;
+  min-height: calc(var(--sp-pt-height-mobile) * 1vh);
+  min-height: calc(var(--sp-pt-height-mobile) * 1svh);
+  color: inherit;
+  text-decoration: none;
+}
+
+.sp-pt__media {
+  z-index: 0;
+  grid-area: 1 / 1;
+  justify-self: center;
+  align-self: stretch;
+  inline-size: 100%;
+  min-height: inherit;
+}
+
+.sp-pt__media img,
+.sp-pt__placeholder {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  min-height: inherit;
+  object-fit: cover;
+}
+
+.sp-pt__placeholder {
+  fill: currentcolor;
+  background-color: color-mix(in srgb, var(--color-foreground) 8%, var(--color-background));
+  opacity: 0.6;
+}
+
+/* Title */
+.sp-pt__title {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: center;
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.sp-pt--mobile-bottom .sp-pt__title {
+  align-self: end;
+}
+
+.sp-pt--text-start .sp-pt__title {
+  justify-self: start;
+  text-align: start;
+}
+
+.sp-pt--text-end .sp-pt__title {
+  justify-self: end;
+  text-align: end;
+}
+
+.sp-pt__eyebrow {
+  font-size: clamp(0.875rem, 2vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sp-pt__heading {
+  margin: 0;
+  font-size: var(--sp-pt-size, clamp(3.5rem, 18vw, 6rem));
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.sp-pt--size-medium {
+  --sp-pt-size: clamp(2.5rem, 12vw, 4.5rem);
+}
+
+.sp-pt--size-large {
+  --sp-pt-size: clamp(3rem, 16vw, 6rem);
+}
+
+.sp-pt--size-xlarge {
+  --sp-pt-size: clamp(3.5rem, 20vw, 8rem);
+}
+
+/* Blend: the text takes the opposite color of whatever is behind it. White text is the one that gives
+   black on a white page and white on a dark photo. */
+.sp-pt--blend .sp-pt__title {
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+@media (min-width: 750px) {
+  .sp-pt {
+    padding-block: var(--sp-pt-pad-top) var(--sp-pt-pad-bottom);
+  }
+
+  .sp-pt__stage {
+    min-height: calc(var(--sp-pt-height) * 1vh);
+    min-height: calc(var(--sp-pt-height) * 1svh);
+  }
+
+  .sp-pt--image-start .sp-pt__media {
+    justify-self: start;
+  }
+
+  .sp-pt--image-end .sp-pt__media {
+    justify-self: end;
+  }
+
+  .sp-pt__media {
+    inline-size: var(--sp-pt-image);
+  }
+
+  .sp-pt__title {
+    align-self: end;
+    padding: 1.5rem;
+  }
+
+  .sp-pt--sticky .sp-pt__title {
+    position: sticky;
+    inset-block-end: 0;
+  }
+
+  .sp-pt__heading {
+    font-size: var(--sp-pt-size-desktop, clamp(4rem, 9vw, 8rem));
+  }
+
+  .sp-pt--size-medium {
+    --sp-pt-size-desktop: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  .sp-pt--size-large {
+    --sp-pt-size-desktop: clamp(4rem, 9vw, 8rem);
+  }
+
+  .sp-pt--size-xlarge {
+    --sp-pt-size-desktop: clamp(5rem, 12vw, 12rem);
+  }
+}
+
+/* Phones: sticky only helps when the photo is taller than the screen, so it applies to the bottom position. */
+@media (max-width: 749px) {
+  .sp-pt--sticky.sp-pt--mobile-bottom .sp-pt__title {
+    position: sticky;
+    inset-block-end: 0;
+  }
+}

@@ -1,0 +1,132 @@
+{{ 'sp-photo-title.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+  assign s = section.settings
+  assign mobile_height = s.section_height | times: 0.6 | round
+  assign pad_top_mobile = s.padding_top | times: 0.6 | round
+  assign pad_bottom_mobile = s.padding_bottom | times: 0.6 | round
+  assign image_sizes = '(min-width: 750px) ' | append: s.image_width | append: 'vw, 100vw'
+  assign has_text = false
+  if s.eyebrow != blank or s.heading != blank
+    assign has_text = true
+  endif
+  assign stage_tag = 'div'
+  if s.link != blank
+    assign stage_tag = 'a'
+  endif
+%}
+
+<div
+  class="sp-pt full-width sp-color-{{ s.color_scheme }} sp-pt--image-{{ s.image_alignment }} sp-pt--text-{{ s.heading_alignment }} sp-pt--size-{{ s.heading_size }} sp-pt--mobile-{{ s.mobile_heading_position }}{% if s.sticky_heading %} sp-pt--sticky{% endif %}{% if s.blend_heading %} sp-pt--blend{% endif %}"
+  style="--sp-pt-height: {{ s.section_height }}; --sp-pt-height-mobile: {{ mobile_height }}; --sp-pt-image: {{ s.image_width }}%; --sp-pt-pad-top: {{ s.padding_top }}px; --sp-pt-pad-bottom: {{ s.padding_bottom }}px; --sp-pt-pad-top-mobile: {{ pad_top_mobile }}px; --sp-pt-pad-bottom-mobile: {{ pad_bottom_mobile }}px;"
+>
+  <{{ stage_tag }} class="sp-pt__stage"{% if s.link != blank %} href="{{ s.link }}"{% endif %}>
+    <div class="sp-pt__media">
+      {% if s.image != blank %}
+        {{ s.image | image_url: width: 1800 | image_tag: loading: 'lazy', sizes: image_sizes, widths: '500, 800, 1200, 1800', alt: s.image.alt }}
+      {% else %}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'sp-pt__placeholder' }}
+      {% endif %}
+    </div>
+
+    {% if has_text %}
+      <div class="sp-pt__title">
+        {% if s.eyebrow != blank %}<span class="sp-pt__eyebrow">{{ s.eyebrow | escape }}</span>{% endif %}
+        {% if s.heading != blank %}
+          <{{ s.heading_tag }} class="sp-pt__heading">{{ s.heading | escape }}</{{ s.heading_tag }}>
+        {% endif %}
+      </div>
+    {% endif %}
+  </{{ stage_tag }}>
+</div>
+
+{% schema %}
+{
+  "name": "t:sp_photo_title.name",
+  "tag": "section",
+  "class": "sp-photo-title-section",
+  "settings": [
+    { "type": "header", "content": "t:sp_photo_title.photo_group" },
+    { "type": "image_picker", "id": "image", "label": "t:sp_photo_title.image", "info": "t:sp_photo_title.image_info" },
+    {
+      "type": "select",
+      "id": "image_alignment",
+      "label": "t:sp_photo_title.image_alignment",
+      "options": [
+        { "value": "start", "label": "t:sp_photo_title.align_start" },
+        { "value": "center", "label": "t:sp_photo_title.align_center" },
+        { "value": "end", "label": "t:sp_photo_title.align_end" }
+      ],
+      "default": "center",
+      "info": "t:sp_photo_title.image_alignment_info"
+    },
+    { "type": "range", "id": "image_width", "label": "t:sp_photo_title.image_width", "min": 30, "max": 100, "step": 5, "unit": "%", "default": 50, "info": "t:sp_photo_title.image_width_info" },
+    { "type": "range", "id": "section_height", "label": "t:sp_photo_title.section_height", "min": 60, "max": 160, "step": 10, "unit": "%", "default": 100, "info": "t:sp_photo_title.section_height_info" },
+    { "type": "url", "id": "link", "label": "t:sp_photo_title.link", "info": "t:sp_photo_title.link_info" },
+
+    { "type": "header", "content": "t:sp_photo_title.text_group" },
+    { "type": "text", "id": "eyebrow", "label": "t:sp_photo_title.eyebrow", "default": "The" },
+    { "type": "text", "id": "heading", "label": "t:sp_photo_title.heading", "default": "New Collection" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:sp_photo_title.heading_tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
+      ],
+      "default": "h2",
+      "info": "t:sp_photo_title.heading_tag_info"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sp_photo_title.heading_size",
+      "options": [
+        { "value": "medium", "label": "t:options.size.medium" },
+        { "value": "large", "label": "t:options.size.large" },
+        { "value": "xlarge", "label": "t:sp_photo_title.size_xlarge" }
+      ],
+      "default": "xlarge"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "t:sp_photo_title.heading_alignment",
+      "options": [
+        { "value": "start", "label": "t:sp_photo_title.align_start" },
+        { "value": "center", "label": "t:sp_photo_title.align_center" },
+        { "value": "end", "label": "t:sp_photo_title.align_end" }
+      ],
+      "default": "center"
+    },
+    { "type": "checkbox", "id": "sticky_heading", "label": "t:sp_photo_title.sticky_heading", "default": true, "info": "t:sp_photo_title.sticky_heading_info" },
+    { "type": "checkbox", "id": "blend_heading", "label": "t:sp_photo_title.blend_heading", "default": true, "info": "t:sp_photo_title.blend_heading_info" },
+    {
+      "type": "select",
+      "id": "mobile_heading_position",
+      "label": "t:sp_photo_title.mobile_heading_position",
+      "options": [
+        { "value": "top", "label": "t:sp_photo_title.position_top" },
+        { "value": "bottom", "label": "t:sp_photo_title.position_bottom" }
+      ],
+      "default": "top"
+    },
+
+    { "type": "header", "content": "t:sp_photo_title.style_group" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sp_photo_title.color_scheme", "default": "scheme-1" },
+    { "type": "range", "id": "padding_top", "label": "t:sp_spacing.padding_top", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "t:sp_spacing.padding_bottom", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 0 }
+  ],
+  "presets": [
+    {
+      "name": "t:sp_photo_title.preset_name",
+      "settings": {}
+    }
+  ]
+}
+{% endschema %}

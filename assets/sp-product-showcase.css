@@ -1,0 +1,444 @@
+/* Product showcase: a photo or video background with a product slider on top.
+   "row": heading on top, cards in a wide row along the bottom (horizontal cards).
+   "side": heading at the bottom left, one tall card on the right with lines under it. */
+.sp-ps {
+  --sp-ps-inset: calc((100% - var(--content-width)) / 2);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-block: var(--sp-ps-pad-top-mobile) var(--sp-ps-pad-bottom-mobile);
+  overflow: clip;
+  background-color: var(--color-background);
+  color: rgb(var(--color-on-media));
+  isolation: isolate;
+}
+
+.sp-ps--full {
+  --sp-ps-inset: var(--page-margin);
+}
+
+/* Background */
+.sp-ps__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  overflow: hidden;
+}
+
+.sp-ps__bg-media {
+  position: absolute;
+  inset: 0;
+}
+
+/* The photo is taller than the section so it can drift while the page scrolls (see sp-product-showcase.js) */
+.sp-ps__bg[data-parallax] .sp-ps__bg-media {
+  inset-block: -10%;
+  translate: 0 calc(var(--sp-ps-p, 0) * -8%);
+}
+
+.sp-ps__bg-item {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-ps__placeholder {
+  fill: currentcolor;
+  opacity: 0.3;
+}
+
+.sp-ps__scrim {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(var(--color-scrim) / var(--sp-ps-overlay));
+  pointer-events: none;
+}
+
+.sp-ps__inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.sp-ps__slider {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2rem;
+  justify-content: space-between;
+}
+
+/* Heading block */
+.sp-ps__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+  inline-size: var(--content-width);
+  margin-inline: auto;
+}
+
+.sp-ps--full .sp-ps__head {
+  padding-inline: var(--page-margin);
+  inline-size: 100%;
+}
+
+.sp-ps__eyebrow {
+  margin: 0;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sp-ps__heading {
+  max-inline-size: 22ch;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.sp-ps__button {
+  margin-block-start: 0.5rem;
+}
+
+.sp-ps__controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-block-start: 0.5rem;
+}
+
+.sp-ps__arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--color-button-background);
+  color: var(--color-button-label);
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.sp-ps__arrow .sp-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.sp-ps__arrow--previous .sp-icon {
+  rotate: 90deg;
+}
+
+.sp-ps__arrow--next .sp-icon {
+  rotate: -90deg;
+}
+
+[dir='rtl'] .sp-ps__arrow .sp-icon {
+  scale: -1 1;
+}
+
+.sp-ps__arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sp-ps__arrow:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 3px;
+}
+
+sp-slider[data-static] .sp-ps__arrow {
+  display: none;
+}
+
+/* Track */
+.sp-ps__stage {
+  min-inline-size: 0;
+}
+
+.sp-ps__track {
+  position: relative;
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 var(--sp-ps-inset);
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding-inline: var(--sp-ps-inset);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.sp-ps__track::-webkit-scrollbar {
+  display: none;
+}
+
+.sp-ps__item {
+  flex: 0 0 calc(100% - 1.5rem);
+  min-inline-size: 0;
+  background: none;
+  scroll-snap-align: start;
+  color: var(--color-foreground);
+}
+
+/* Row cards: white box, the photo on the left and the text on the right. Phones stack them. */
+.sp-ps--row .sp-product-card {
+  display: grid;
+  grid-template-areas:
+    'media media'
+    'title title'
+    'desc desc'
+    'price actions';
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem 1rem;
+  align-items: end;
+  padding: 1.25rem;
+  border-radius: var(--style-border-radius-cards);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.sp-ps--row .sp-product-card__media {
+  grid-area: media;
+  margin: 0;
+  background: transparent;
+  aspect-ratio: 4 / 3;
+}
+
+.sp-ps--row .sp-product-card__media img {
+  object-fit: contain;
+}
+
+.sp-ps--row .sp-product-card__title {
+  grid-area: title;
+  align-self: start;
+  font-size: 1.25rem;
+}
+
+.sp-ps--row .sp-product-card__description {
+  grid-area: desc;
+  align-self: start;
+}
+
+.sp-ps--row .sp-product-card__price {
+  grid-area: price;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sp-ps--row .sp-product-card__actions {
+  grid-area: actions;
+}
+
+/* Side cards: a white photo box with the buttons inside, name and price under it, on the background */
+.sp-ps--side .sp-product-card {
+  display: grid;
+  grid-template-areas:
+    'media'
+    'title'
+    'price';
+  gap: 0.25rem;
+  color: rgb(var(--color-on-media));
+  text-align: center;
+}
+
+.sp-ps--side .sp-product-card__media {
+  grid-area: media;
+  margin: 0;
+  background-color: var(--color-background);
+  aspect-ratio: 3 / 4;
+}
+
+.sp-ps--side .sp-product-card__media img {
+  box-sizing: border-box;
+  padding: 1.5rem 1.5rem 4.5rem;
+  object-fit: contain;
+}
+
+.sp-ps--side .sp-product-card__title {
+  grid-area: title;
+  margin-block-start: 0.75rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.sp-ps--side .sp-product-card__price {
+  grid-area: price;
+  margin: 0;
+  opacity: 0.8;
+}
+
+.sp-ps--side .sp-product-card__actions {
+  grid-area: media;
+  align-self: end;
+  justify-content: space-between;
+  padding: 1rem;
+  color: var(--color-foreground);
+}
+
+.sp-ps--side .sp-product-card__stock {
+  inset: 0.75rem auto auto 0.75rem;
+}
+
+.sp-ps--side .sp-product-card__view {
+  padding-inline: 0.75rem;
+}
+
+/* Lines under the single card */
+.sp-ps__dots {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  margin-block-start: 1.75rem;
+}
+
+.sp-ps__dot {
+  inline-size: 2.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sp-ps__dot::after {
+  content: '';
+  display: block;
+  inline-size: 100%;
+  block-size: 2px;
+  border-radius: 2px;
+  background-color: currentcolor;
+  opacity: 0.4;
+  transition: opacity 0.2s ease;
+}
+
+.sp-ps__dot.is-active::after {
+  opacity: 1;
+}
+
+.sp-ps__dot:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -4px;
+}
+
+.sp-ps__hint {
+  margin: 1rem var(--sp-ps-inset) 0;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+
+/* Side layout on phones: heading first, then the card centered */
+.sp-ps--side .sp-ps__slider {
+  gap: 2rem;
+  justify-content: flex-start;
+}
+
+.sp-ps--side .sp-ps__stage {
+  inline-size: min(var(--sp-ps-card), 78vw);
+  margin-inline: auto;
+}
+
+.sp-ps--side .sp-ps__track {
+  gap: 0.75rem;
+  padding-inline: 0;
+  scroll-padding-inline: 0;
+}
+
+.sp-ps--side .sp-ps__item {
+  flex-basis: 100%;
+}
+
+@media (min-width: 750px) {
+  .sp-ps {
+    padding-block: var(--sp-ps-pad-top) var(--sp-ps-pad-bottom);
+  }
+
+  .sp-ps--height-medium {
+    min-block-size: 36rem;
+  }
+
+  .sp-ps--height-large {
+    min-block-size: 48rem;
+  }
+
+  .sp-ps--height-screen {
+    min-block-size: 100vh;
+    min-block-size: 100svh;
+  }
+
+  .sp-ps__slider {
+    gap: 3rem;
+  }
+
+  /* Row: cards sit side by side. The photo is on the left of each card. */
+  .sp-ps--row .sp-ps__track {
+    gap: 1.25rem;
+  }
+
+  .sp-ps--row .sp-ps__item {
+    flex-basis: calc((100% - (var(--sp-ps-cols) - 1) * 1.25rem) / var(--sp-ps-cols));
+  }
+
+  .sp-ps--row .sp-product-card {
+    grid-template-areas:
+      'media title title'
+      'media desc desc'
+      'media price actions';
+    grid-template-columns: 34% minmax(0, 1fr) auto;
+    gap: 0.375rem 1.25rem;
+    min-block-size: 11rem;
+  }
+
+  .sp-ps--row .sp-product-card__media {
+    aspect-ratio: 1;
+    align-self: center;
+  }
+
+  /* Side: heading bottom left, one card on the right */
+  .sp-ps--side .sp-ps__inner {
+    inline-size: var(--content-width);
+    margin-inline: auto;
+    padding-block: 3rem;
+  }
+
+  .sp-ps--full.sp-ps--side .sp-ps__inner {
+    inline-size: 100%;
+    padding-inline: var(--page-margin);
+  }
+
+  .sp-ps--side .sp-ps__slider {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) var(--sp-ps-card);
+    gap: 3rem;
+    align-items: end;
+  }
+
+  .sp-ps--side .sp-ps__head {
+    inline-size: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sp-ps--side .sp-ps__stage {
+    inline-size: auto;
+    margin: 0;
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-ps__arrow,
+  .sp-ps__dot::after {
+    transition: none;
+  }
+}

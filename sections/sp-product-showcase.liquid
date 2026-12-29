@@ -1,0 +1,363 @@
+{{ 'sp-product-showcase.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sp-slider.js' | asset_url }}" defer></script>
+<script src="{{ 'sp-quick-add.js' | asset_url }}" defer></script>
+<script src="{{ 'sp-product-showcase.js' | asset_url }}" defer></script>
+
+{% liquid
+  assign s = section.settings
+  assign collection = s.collection
+  assign products = collection.products
+  assign has_products = false
+  if products.size > 0
+    assign has_products = true
+  endif
+  assign item_count = s.products_count
+  if has_products
+    assign item_count = products.size | at_most: s.products_count
+  endif
+  assign is_side = false
+  if s.layout == 'side'
+    assign is_side = true
+  endif
+  assign button_url = s.button_link
+  if button_url == blank and collection != blank
+    assign button_url = collection.url
+  endif
+  assign card_sizes = '(min-width: 750px) 22vw, 70vw'
+  assign card_ratio = 'square'
+  if is_side
+    assign card_sizes = '(min-width: 750px) ' | append: s.card_width | append: 'px, 78vw'
+    assign card_ratio = 'portrait'
+  endif
+  assign show_description = false
+  if is_side == false and s.show_description
+    assign show_description = true
+  endif
+  assign show_stock = false
+  if is_side and s.show_stock
+    assign show_stock = true
+  endif
+  assign quick_label = ''
+  if is_side
+    assign quick_label = s.quick_add_label
+  endif
+  assign view_label = ''
+  if is_side
+    assign view_label = s.view_label
+  endif
+  assign loop_on = false
+  if is_side == false and s.loop and item_count > s.columns_desktop
+    assign loop_on = true
+  endif
+  assign autoplay_ms = 0
+  if s.autoplay and item_count > 1
+    assign autoplay_ms = s.autoplay_seconds | times: 1000
+  endif
+  assign pad_top_mobile = s.padding_top | times: 0.6 | round
+  assign pad_bottom_mobile = s.padding_bottom | times: 0.6 | round
+%}
+
+<div
+  class="sp-ps full-width sp-color-{{ s.color_scheme }} sp-ps--{{ s.layout }} sp-ps--height-{{ s.min_height }}{% if s.container_width == 'full' %} sp-ps--full{% endif %}"
+  style="--sp-ps-cols: {{ s.columns_desktop }}; --sp-ps-card: {{ s.card_width }}px; --sp-ps-overlay: {{ s.overlay_opacity | divided_by: 100.0 }}; --sp-ps-pad-top: {{ s.padding_top }}px; --sp-ps-pad-bottom: {{ s.padding_bottom }}px; --sp-ps-pad-top-mobile: {{ pad_top_mobile }}px; --sp-ps-pad-bottom-mobile: {{ pad_bottom_mobile }}px;"
+>
+  <sp-showcase-bg class="sp-ps__bg"{% if s.parallax %} data-parallax{% endif %}>
+    <div class="sp-ps__bg-media">
+      {% if s.video != blank %}
+        {{
+          s.video
+          | video_tag: image_size: '1920x', autoplay: true, loop: true, muted: true, controls: false, playsinline: true, class: 'sp-ps__bg-item'
+        }}
+      {% elsif s.image != blank %}
+        {{ s.image | image_url: width: 2400 | image_tag: loading: 'lazy', sizes: '100vw', widths: '800, 1200, 1800, 2400', alt: '', class: 'sp-ps__bg-item' }}
+      {% else %}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'sp-ps__bg-item sp-ps__placeholder' }}
+      {% endif %}
+    </div>
+    <span class="sp-ps__scrim"></span>
+  </sp-showcase-bg>
+
+  <div class="sp-ps__inner">
+    <sp-slider
+      class="sp-ps__slider"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="{{ 'sp_product_showcase.slider_label' | t }}"
+      {% if autoplay_ms > 0 %}data-autoplay="{{ autoplay_ms }}"{% endif %}
+      {% if loop_on %}data-loop{% endif %}
+    >
+      <div class="sp-ps__head">
+        {% if s.eyebrow != blank %}<p class="sp-ps__eyebrow">{{ s.eyebrow | escape }}</p>{% endif %}
+        {% if s.heading != blank %}
+          <{{ s.heading_tag }} class="sp-ps__heading sp-heading--{{ s.heading_size }}">{{ s.heading | escape }}</{{ s.heading_tag }}>
+        {% endif %}
+        {% render 'sp-button', label: s.button_label, url: button_url, class: 'sp-ps__button' %}
+
+        {% if is_side == false and item_count > 1 %}
+          <div class="sp-ps__controls">
+            {% if s.show_arrows %}
+              <button type="button" class="sp-ps__arrow sp-ps__arrow--previous" data-sp-prev aria-label="{{ 'sp_product_showcase.previous' | t }}">
+                {% render 'sp-icon', name: 'chevron' %}
+              </button>
+              <button type="button" class="sp-ps__arrow sp-ps__arrow--next" data-sp-next aria-label="{{ 'sp_product_showcase.next' | t }}">
+                {% render 'sp-icon', name: 'chevron' %}
+              </button>
+            {% endif %}
+            {% if autoplay_ms > 0 %}
+              {% render 'sp-autoplay-toggle' %}
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="sp-ps__stage">
+        <ul class="sp-ps__track" data-sp-track role="list">
+          {% if has_products %}
+            {% for product in products limit: s.products_count %}
+              <li class="sp-ps__item sp-color-{{ s.card_color_scheme }}" data-sp-item>
+                {% render 'sp-product-card',
+                  product: product,
+                  image_ratio: card_ratio,
+                  sizes: card_sizes,
+                  show_badges: false,
+                  show_description: show_description,
+                  show_stock: show_stock,
+                  quick_add: s.show_quick_add,
+                  quick_add_label: quick_label,
+                  view_label: view_label
+                %}
+              </li>
+            {% endfor %}
+          {% else %}
+            {% for i in (1..item_count) %}
+              <li class="sp-ps__item sp-color-{{ s.card_color_scheme }}" data-sp-item>
+                {% render 'sp-product-card', image_ratio: card_ratio, sizes: card_sizes %}
+              </li>
+            {% endfor %}
+          {% endif %}
+        </ul>
+
+        {% if is_side and item_count > 1 and s.show_dots %}
+          <div class="sp-ps__dots">
+            {% for i in (1..item_count) %}
+              <button type="button" class="sp-ps__dot{% if forloop.first %} is-active{% endif %}" data-sp-dot aria-label="{{ 'sp_product_showcase.go_to' | t: number: i }}"></button>
+            {% endfor %}
+            {% if autoplay_ms > 0 %}
+              {% render 'sp-autoplay-toggle' %}
+            {% endif %}
+          </div>
+        {% elsif is_side and autoplay_ms > 0 %}
+          <div class="sp-ps__dots">{% render 'sp-autoplay-toggle' %}</div>
+        {% endif %}
+
+        {% if has_products == false and request.design_mode %}
+          <p class="sp-ps__hint">{{ 'sp_product_showcase.empty_hint' | t }}</p>
+        {% endif %}
+      </div>
+    </sp-slider>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sp_product_showcase.name",
+  "tag": "section",
+  "class": "sp-product-showcase-section",
+  "settings": [
+    { "type": "header", "content": "t:sp_product_showcase.content_group" },
+    { "type": "collection", "id": "collection", "label": "t:sp_product_showcase.collection" },
+    { "type": "range", "id": "products_count", "label": "t:sp_product_showcase.products_count", "min": 3, "max": 12, "step": 1, "default": 6 },
+    { "type": "text", "id": "eyebrow", "label": "t:sp_product_showcase.eyebrow", "default": "Featured" },
+    { "type": "text", "id": "heading", "label": "t:sp_product_showcase.heading", "default": "Soundwave collection" },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:sp_product_showcase.heading_tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" }
+      ],
+      "default": "h2",
+      "info": "t:sp_product_showcase.heading_tag_info"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sp_product_showcase.heading_size",
+      "options": [
+        { "value": "small", "label": "t:options.size.small" },
+        { "value": "medium", "label": "t:options.size.medium" },
+        { "value": "large", "label": "t:options.size.large" }
+      ],
+      "default": "large"
+    },
+    { "type": "text", "id": "button_label", "label": "t:sp_product_showcase.button_label" },
+    { "type": "url", "id": "button_link", "label": "t:sp_product_showcase.button_link", "info": "t:sp_product_showcase.button_link_info" },
+
+    { "type": "header", "content": "t:sp_product_showcase.background_group" },
+    { "type": "image_picker", "id": "image", "label": "t:sp_product_showcase.image" },
+    { "type": "video", "id": "video", "label": "t:sp_product_showcase.video", "info": "t:sp_product_showcase.video_info" },
+    { "type": "range", "id": "overlay_opacity", "label": "t:sp_product_showcase.overlay_opacity", "min": 0, "max": 80, "step": 5, "unit": "%", "default": 30 },
+    { "type": "checkbox", "id": "parallax", "label": "t:sp_product_showcase.parallax", "default": true, "info": "t:sp_product_showcase.parallax_info" },
+
+    { "type": "header", "content": "t:sp_product_showcase.layout_group" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:sp_product_showcase.layout",
+      "options": [
+        { "value": "row", "label": "t:sp_product_showcase.layout_row" },
+        { "value": "side", "label": "t:sp_product_showcase.layout_side" }
+      ],
+      "default": "row",
+      "info": "t:sp_product_showcase.layout_info"
+    },
+    {
+      "type": "select",
+      "id": "min_height",
+      "label": "t:sp_product_showcase.min_height",
+      "options": [
+        { "value": "medium", "label": "t:sp_product_showcase.height_medium" },
+        { "value": "large", "label": "t:sp_product_showcase.height_large" },
+        { "value": "screen", "label": "t:sp_product_showcase.height_screen" }
+      ],
+      "default": "large",
+      "info": "t:sp_product_showcase.min_height_info"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "t:sp_product_showcase.columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "info": "t:sp_product_showcase.columns_info",
+      "visible_if": "{{ section.settings.layout == 'row' }}"
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "label": "t:sp_product_showcase.card_width",
+      "min": 240,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 300,
+      "visible_if": "{{ section.settings.layout == 'side' }}"
+    },
+    {
+      "type": "select",
+      "id": "container_width",
+      "label": "t:sp_product_showcase.container_width",
+      "options": [
+        { "value": "page", "label": "t:sp_product_showcase.width_page" },
+        { "value": "full", "label": "t:sp_product_showcase.width_full" }
+      ],
+      "default": "page"
+    },
+
+    { "type": "header", "content": "t:sp_product_showcase.cards_group" },
+    { "type": "color_scheme", "id": "card_color_scheme", "label": "t:sp_product_showcase.card_color_scheme", "default": "scheme-1" },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "t:sp_product_showcase.show_description",
+      "default": true,
+      "visible_if": "{{ section.settings.layout == 'row' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stock",
+      "label": "t:sp_product_showcase.show_stock",
+      "default": false,
+      "visible_if": "{{ section.settings.layout == 'side' }}"
+    },
+    { "type": "checkbox", "id": "show_quick_add", "label": "t:sp_product_showcase.show_quick_add", "default": true, "info": "t:sp_product_showcase.quick_add_info" },
+    {
+      "type": "text",
+      "id": "quick_add_label",
+      "label": "t:sp_product_showcase.quick_add_label",
+      "default": "Quick add",
+      "visible_if": "{{ section.settings.layout == 'side' and section.settings.show_quick_add }}"
+    },
+    {
+      "type": "text",
+      "id": "view_label",
+      "label": "t:sp_product_showcase.view_label",
+      "default": "View product",
+      "info": "t:sp_product_showcase.view_label_info",
+      "visible_if": "{{ section.settings.layout == 'side' }}"
+    },
+
+    { "type": "header", "content": "t:sp_product_showcase.slider_group" },
+    { "type": "checkbox", "id": "autoplay", "label": "t:sp_product_showcase.autoplay", "default": true, "info": "t:sp_product_showcase.autoplay_info" },
+    {
+      "type": "range",
+      "id": "autoplay_seconds",
+      "label": "t:sp_product_showcase.autoplay_seconds",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "unit": "s",
+      "default": 3,
+      "visible_if": "{{ section.settings.autoplay }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "loop",
+      "label": "t:sp_product_showcase.loop",
+      "default": true,
+      "info": "t:sp_product_showcase.loop_info",
+      "visible_if": "{{ section.settings.layout == 'row' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "t:sp_product_showcase.show_arrows",
+      "default": true,
+      "visible_if": "{{ section.settings.layout == 'row' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "t:sp_product_showcase.show_dots",
+      "default": true,
+      "visible_if": "{{ section.settings.layout == 'side' }}"
+    },
+
+    { "type": "header", "content": "t:sp_product_showcase.style_group" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sp_product_showcase.color_scheme", "default": "scheme-3", "info": "t:sp_product_showcase.color_scheme_info" },
+    { "type": "range", "id": "padding_top", "label": "t:sp_spacing.padding_top", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 },
+    { "type": "range", "id": "padding_bottom", "label": "t:sp_spacing.padding_bottom", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "presets": [
+    {
+      "name": "t:sp_product_showcase.preset_row",
+      "settings": {
+        "layout": "row",
+        "eyebrow": "Featured",
+        "heading": "Soundwave collection"
+      }
+    },
+    {
+      "name": "t:sp_product_showcase.preset_side",
+      "settings": {
+        "layout": "side",
+        "min_height": "large",
+        "eyebrow": "Featured products",
+        "heading": "Our most loved blends for wellness and flavor",
+        "button_label": "Shop now",
+        "show_stock": true,
+        "autoplay": false,
+        "padding_top": 0,
+        "padding_bottom": 0
+      }
+    }
+  ]
+}
+{% endschema %}

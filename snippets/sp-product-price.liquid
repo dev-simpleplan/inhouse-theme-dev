@@ -1,0 +1,71 @@
+{% doc %}
+  Price of one product variant: current price, the old price when the variant is on sale, and an optional "Save" tag.
+  `sp-product-form.js` rewrites these parts when the shopper picks another variant, so keep the data attributes.
+
+  @param {product} product - Product to show
+  @param {string} section_id - Id that ties the price to its product form
+  @param {variant} [variant] - Variant to show. Defaults to the selected or first available variant
+  @param {boolean} [show_save] - Show a "Save $5.00 (20%)" tag when on sale
+
+  @example
+  {% render 'sp-product-price', product: product, section_id: section.id, show_save: true %}
+{% enddoc %}
+
+{% liquid
+  assign price_variant = variant | default: product.selected_or_first_available_variant
+  assign on_sale = false
+  assign saved_money = ''
+  assign saved_percent = 0
+  if price_variant.compare_at_price > price_variant.price
+    assign on_sale = true
+    assign saved_cents = price_variant.compare_at_price | minus: price_variant.price
+    assign saved_money = saved_cents | money
+    assign saved_percent = saved_cents | times: 100.0 | divided_by: price_variant.compare_at_price | round
+  endif
+%}
+
+<div class="sp-price" data-sp-price="{{ section_id }}">
+  <span class="sp-visually-hidden">{{ 'products.card.sale_price' | t }}</span>
+  <span class="sp-price__now{% if on_sale %} sp-price__now--sale{% endif %}" data-sp-price-now>{{ price_variant.price | money }}</span>
+  <s class="sp-price__was" data-sp-price-was{% unless on_sale %} hidden{% endunless %}>
+    <span class="sp-visually-hidden">{{ 'products.card.regular_price' | t }}</span>
+    <span data-sp-price-compare>{{ price_variant.compare_at_price | money }}</span>
+  </s>
+  {% if show_save %}
+    <span class="sp-price__save" data-sp-price-save{% unless on_sale %} hidden{% endunless %}>
+      {{- 'sp_product.save' | t: amount: saved_money, percent: saved_percent -}}
+    </span>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .sp-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .sp-price__now--sale {
+    color: var(--color-sale);
+  }
+
+  .sp-price__was {
+    opacity: 0.6;
+    font-size: 0.875em;
+  }
+
+  .sp-price__save {
+    padding: 0.125rem 0.5rem;
+    background-color: var(--color-sale);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .sp-price [hidden] {
+    display: none;
+  }
+{% endstylesheet %}

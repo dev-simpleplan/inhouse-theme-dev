@@ -1,0 +1,151 @@
+{% doc %}
+  Blog post card: image, title, author and date. Used by featured blog sections and, later, the blog page.
+  Shows a placeholder when no article is given.
+
+  @param {article} [article] - The blog post
+  @param {string} [image_ratio] - CSS aspect ratio of the image, for example '3 / 2' (default)
+  @param {boolean} [show_author] - Show the author name
+  @param {boolean} [show_date] - Show the publish date
+  @param {boolean} [show_excerpt] - Show a short excerpt
+  @param {string} [text_align] - 'start' (default) or 'center'
+  @param {string} [sizes] - Image sizes attribute to match the parent grid
+  @param {string} [placeholder_title] - Title used for the placeholder card
+
+  @example
+  {% render 'sp-article-card', article: article, show_author: true, show_date: true %}
+{% enddoc %}
+
+{% liquid
+  assign ratio = image_ratio | default: '3 / 2'
+  assign align = text_align | default: 'start'
+  assign image_sizes = sizes | default: '(min-width: 990px) 33vw, 100vw'
+  assign card_title = article.title | default: placeholder_title
+  assign card_image = article.image
+  assign has_meta = false
+  if article and show_author and article.author != blank
+    assign has_meta = true
+  endif
+  if article and show_date
+    assign has_meta = true
+  endif
+%}
+
+<article class="sp-article-card sp-article-card--{{ align }}" style="--sp-article-ratio: {{ ratio }};">
+  <div class="sp-article-card__media">
+    {% if card_image %}
+      {{ card_image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '400, 600, 800, 1200', sizes: image_sizes, alt: card_image.alt | default: article.title, class: 'sp-article-card__image' }}
+    {% else %}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'sp-article-card__placeholder' }}
+    {% endif %}
+  </div>
+  <h3 class="sp-article-card__title">
+    {% if article %}<a class="sp-article-card__link" href="{{ article.url }}">{{ card_title | escape }}</a>{% else %}{{ card_title | escape }}{% endif %}
+  </h3>
+  {% if show_excerpt and article %}
+    {% assign excerpt = article.excerpt_or_content | strip_html | truncate: 120 %}
+    {% if excerpt != blank %}<p class="sp-article-card__excerpt">{{ excerpt | escape }}</p>{% endif %}
+  {% endif %}
+  {% if has_meta %}
+    <p class="sp-article-card__meta">
+      {% if show_author and article.author != blank %}<span>{{ article.author | escape }}</span>{% endif %}
+      {% if show_author and article.author != blank and show_date %}<span class="sp-article-card__dot" aria-hidden="true"></span>{% endif %}
+      {% if show_date %}{{ article.published_at | time_tag: format: 'date' }}{% endif %}
+    </p>
+  {% endif %}
+</article>
+
+{% stylesheet %}
+  .sp-article-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .sp-article-card--center {
+    text-align: center;
+  }
+
+  .sp-article-card--center .sp-article-card__meta {
+    justify-content: center;
+  }
+
+  .sp-article-card__media {
+    overflow: hidden;
+    aspect-ratio: var(--sp-article-ratio);
+    margin-block-end: 0.5rem;
+    border-radius: var(--sp-article-radius, var(--style-border-radius-cards));
+    background-color: color-mix(in srgb, var(--color-foreground) 8%, var(--color-background));
+  }
+
+  .sp-article-card__image,
+  .sp-article-card__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .sp-article-card__placeholder {
+    fill: currentcolor;
+    opacity: 0.35;
+  }
+
+  .sp-article-card__title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* The whole card is the link */
+  .sp-article-card__link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .sp-article-card__link::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .sp-article-card__link:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+
+  .sp-article-card__excerpt {
+    margin: 0;
+    font-size: 0.9375rem;
+    opacity: 0.8;
+  }
+
+  .sp-article-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0;
+    font-size: 0.875rem;
+    opacity: 0.7;
+  }
+
+  .sp-article-card__dot {
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: 50%;
+    background-color: currentcolor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sp-article-card__image {
+      transition: transform 0.4s ease;
+    }
+
+    .sp-article-card:hover .sp-article-card__image {
+      transform: scale(1.04);
+    }
+  }
+{% endstylesheet %}

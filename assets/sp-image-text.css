@@ -1,0 +1,217 @@
+.sp-it {
+  display: block;
+  padding-block: var(--sp-it-pad-top-mobile) var(--sp-it-pad-bottom-mobile);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.sp-it__grid {
+  display: grid;
+  width: var(--content-width, 100%);
+  margin-inline: auto;
+}
+
+.sp-it__grid--full {
+  width: 100%;
+}
+
+/* Image side */
+.sp-it__media {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+.sp-it__figure {
+  width: 100%;
+  margin: 0;
+  padding: 1.5rem;
+}
+
+.sp-it__frame {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: var(--sp-it-border) solid var(--color-foreground);
+  border-radius: var(--sp-it-radius);
+}
+
+.sp-it__frame img,
+.sp-it__fill img,
+.sp-it__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sp-it__placeholder {
+  fill: currentcolor;
+  background-color: color-mix(in srgb, var(--color-foreground) 8%, var(--color-background));
+  opacity: 0.6;
+}
+
+.sp-it__caption {
+  margin-block-start: 1rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Photo fills the whole side */
+.sp-it__fill {
+  position: absolute;
+  inset: 0;
+}
+
+.sp-it--fill .sp-it__media {
+  min-height: 18rem;
+}
+
+.sp-it__inset {
+  position: relative;
+  width: var(--sp-it-inset);
+  max-width: 24rem;
+}
+
+.sp-it__inset > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--color-background);
+}
+
+/* A cut-out (such as a signature) hanging over the bottom of the inset photo */
+.sp-it__overlay {
+  position: absolute;
+  inset-block-end: -8%;
+  inset-inline-start: 50%;
+  width: var(--sp-it-overlay);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+[dir='rtl'] .sp-it__overlay {
+  translate: 50% 0;
+}
+
+.sp-it__overlay img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Text side */
+.sp-it__panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  gap: 1.5rem;
+  padding: 2rem var(--page-margin);
+}
+
+.sp-it__panel--meta {
+  grid-template-rows: auto 1fr auto;
+}
+
+.sp-it__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-start;
+  align-self: center;
+}
+
+.sp-it--valign-start .sp-it__body {
+  align-self: start;
+}
+
+.sp-it--align-center .sp-it__body {
+  align-items: center;
+  text-align: center;
+}
+
+.sp-it__eyebrow,
+.sp-it__text,
+.sp-it__text > * {
+  margin: 0;
+}
+
+.sp-it__eyebrow {
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.sp-it__heading {
+  margin: 0;
+  font-family: var(--font-heading--family);
+  font-weight: var(--font-heading--weight);
+  line-height: 1.1;
+}
+
+.sp-it__text {
+  max-width: 40rem;
+}
+
+.sp-it__text > * + * {
+  margin-block-start: 0.75rem;
+}
+
+.sp-it__meta {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media screen and (min-width: 750px) {
+  .sp-it {
+    padding-block: var(--sp-it-pad-top) var(--sp-it-pad-bottom);
+  }
+
+  .sp-it__grid {
+    grid-template-columns: minmax(0, var(--sp-it-media)) minmax(0, var(--sp-it-text));
+  }
+
+  .sp-it--image_end .sp-it__media {
+    order: 2;
+  }
+
+  .sp-it--image_end .sp-it__grid {
+    grid-template-columns: minmax(0, var(--sp-it-text)) minmax(0, var(--sp-it-media));
+  }
+
+  .sp-it--height-medium .sp-it__grid {
+    min-height: 32rem;
+  }
+
+  .sp-it--height-large .sp-it__grid {
+    min-height: 44rem;
+  }
+
+  .sp-it--height-screen .sp-it__grid {
+    min-height: 100svh;
+  }
+
+  .sp-it__figure {
+    padding: 3rem 4rem;
+  }
+
+  .sp-it__panel {
+    padding: 4rem 5rem;
+  }
+
+  .sp-it__grid:not(.sp-it__grid--full) .sp-it__panel {
+    padding-inline: 4rem 0;
+  }
+
+  .sp-it__grid:not(.sp-it__grid--full) .sp-it__figure {
+    padding-inline: 0;
+  }
+}

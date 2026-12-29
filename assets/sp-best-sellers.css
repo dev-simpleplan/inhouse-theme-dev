@@ -25,6 +25,14 @@
   text-align: var(--sp-best-text-align);
 }
 
+.sp-best--header-split .sp-best__header {
+  flex-flow: row wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+}
+
 .sp-best--align-start {
   --sp-best-align: flex-start;
   --sp-best-text-align: start;

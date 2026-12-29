@@ -1,0 +1,192 @@
+{{ 'sp-statement.css' | asset_url | stylesheet_tag }}
+
+{% if section.blocks.size > 0 %}
+  <script src="{{ 'sp-marquee.js' | asset_url }}" defer></script>
+{% endif %}
+
+{% liquid
+  assign s = section.settings
+  assign pad_top_mobile = s.padding_top | times: 0.6 | round
+  assign pad_bottom_mobile = s.padding_bottom | times: 0.6 | round
+  assign edge_mobile = s.edge_size | times: 0.6 | round
+%}
+
+{% capture marquee_items %}
+  {% for block in section.blocks %}
+    <li class="sp-stmt__item" {{ block.shopify_attributes }}>
+      {% if block.settings.icon != blank %}
+        <span class="sp-stmt__icon">{{ block.settings.icon | image_url: width: 160 | image_tag: loading: 'lazy', widths: '48, 96, 160', sizes: '48px', alt: '' }}</span>
+      {% endif %}
+      <span class="sp-stmt__label">{{ block.settings.label | escape }}</span>
+    </li>
+  {% endfor %}
+{% endcapture %}
+
+<div
+  class="sp-stmt full-width sp-color-{{ s.color_scheme }} sp-stmt--edge-{{ s.edge_style }} sp-stmt--icon-{{ s.icon_style }} sp-stmt--align-{{ s.content_alignment }}{% if s.sticker_text != blank %} sp-stmt--sticker{% endif %}{% if s.top_image != blank %} sp-stmt--has-band{% endif %}"
+  style="--sp-stmt-edge: {{ s.edge_size }}px; --sp-stmt-edge-mobile: {{ edge_mobile }}px; --sp-stmt-band: {{ s.top_image_height }}px; --sp-stmt-band-mobile: {{ s.top_image_height | times: 0.6 | round }}px; --sp-stmt-duration: {{ s.marquee_duration }}s; --sp-stmt-rotate: {{ s.sticker_rotation }}deg; --sp-stmt-pad-top: {{ s.padding_top }}px; --sp-stmt-pad-bottom: {{ s.padding_bottom }}px; --sp-stmt-pad-top-mobile: {{ pad_top_mobile }}px; --sp-stmt-pad-bottom-mobile: {{ pad_bottom_mobile }}px;"
+>
+  {% if s.top_image != blank %}
+    <div class="sp-stmt__band" aria-hidden="true">
+      {{ s.top_image | image_url: width: 2000 | image_tag: loading: 'lazy', sizes: '100vw', widths: '750, 1100, 1500, 2000', alt: '' }}
+    </div>
+  {% endif %}
+
+  <div class="sp-stmt__body">
+    {% if s.edge_style != 'none' %}<span class="sp-stmt__edge" aria-hidden="true"></span>{% endif %}
+
+    <div class="sp-stmt__content">
+      {% if s.eyebrow != blank %}<p class="sp-stmt__eyebrow">{{ s.eyebrow | escape }}</p>{% endif %}
+      {% if s.heading != blank %}
+        <{{ s.heading_tag }} class="sp-stmt__heading sp-heading--{{ s.heading_size }}">{{ s.heading | escape }}</{{ s.heading_tag }}>
+      {% endif %}
+      {% render 'sp-button', label: s.button_label, url: s.button_link, style: 'secondary' %}
+    </div>
+
+    {% if s.sticker_text != blank %}
+      <p class="sp-stmt__sticker sp-stmt__sticker--{{ s.sticker_position }} sp-color-{{ s.sticker_color_scheme }}">
+        <span>{{ s.sticker_text | escape }}</span>
+      </p>
+    {% endif %}
+
+    {% if section.blocks.size > 0 %}
+      <sp-marquee class="sp-stmt__marquee{% if s.show_line %} sp-stmt__marquee--line{% endif %}" role="region" aria-label="{{ s.marquee_label | default: s.heading | escape }}">
+        <div class="sp-marquee__track">
+          <ul class="sp-marquee__group" role="list">{{ marquee_items }}</ul>
+          <ul class="sp-marquee__group" role="list" aria-hidden="true">{{ marquee_items }}</ul>
+        </div>
+      </sp-marquee>
+    {% elsif request.design_mode %}
+      <p class="sp-stmt__hint">{{ 'statement.empty_hint' | t }}</p>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:sp_statement.name",
+  "tag": "section",
+  "class": "sp-statement-section",
+  "max_blocks": 10,
+  "settings": [
+    { "type": "header", "content": "t:sp_statement.text_group" },
+    { "type": "text", "id": "eyebrow", "label": "t:sp_statement.eyebrow" },
+    { "type": "textarea", "id": "heading", "label": "t:labels.heading", "default": "A bold line about what you stand for." },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:sp_statement.heading_tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "p", "label": "t:sp_statement.tag_paragraph" }
+      ],
+      "default": "h2",
+      "info": "t:sp_statement.heading_tag_info"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:sp_statement.heading_size",
+      "options": [
+        { "value": "small", "label": "t:options.size.small" },
+        { "value": "medium", "label": "t:options.size.medium" },
+        { "value": "large", "label": "t:options.size.large" },
+        { "value": "xlarge", "label": "t:sp_statement.size_xlarge" }
+      ],
+      "default": "xlarge"
+    },
+    {
+      "type": "select",
+      "id": "content_alignment",
+      "label": "t:sp_statement.content_alignment",
+      "options": [
+        { "value": "start", "label": "t:sp_statement.align_start" },
+        { "value": "center", "label": "t:sp_statement.align_center" },
+        { "value": "end", "label": "t:sp_statement.align_end" }
+      ],
+      "default": "center"
+    },
+    { "type": "text", "id": "button_label", "label": "t:sp_statement.button_label" },
+    { "type": "url", "id": "button_link", "label": "t:sp_statement.button_link" },
+
+    { "type": "header", "content": "t:sp_statement.top_group" },
+    { "type": "image_picker", "id": "top_image", "label": "t:sp_statement.top_image", "info": "t:sp_statement.top_image_info" },
+    { "type": "range", "id": "top_image_height", "label": "t:sp_statement.top_image_height", "min": 60, "max": 400, "step": 10, "unit": "px", "default": 160, "visible_if": "{{ section.settings.top_image != blank }}" },
+    {
+      "type": "select",
+      "id": "edge_style",
+      "label": "t:sp_statement.edge_style",
+      "options": [
+        { "value": "none", "label": "t:sp_statement.edge_none" },
+        { "value": "scallop", "label": "t:sp_statement.edge_scallop" },
+        { "value": "wave", "label": "t:sp_statement.edge_wave" },
+        { "value": "zigzag", "label": "t:sp_statement.edge_zigzag" }
+      ],
+      "default": "scallop",
+      "info": "t:sp_statement.edge_info"
+    },
+    { "type": "range", "id": "edge_size", "label": "t:sp_statement.edge_size", "min": 16, "max": 96, "step": 4, "unit": "px", "default": 48, "visible_if": "{{ section.settings.edge_style != 'none' }}" },
+
+    { "type": "header", "content": "t:sp_statement.sticker_group" },
+    { "type": "text", "id": "sticker_text", "label": "t:sp_statement.sticker_text", "info": "t:sp_statement.sticker_info" },
+    {
+      "type": "select",
+      "id": "sticker_position",
+      "label": "t:sp_statement.sticker_position",
+      "options": [
+        { "value": "end", "label": "t:sp_statement.pos_end" },
+        { "value": "start", "label": "t:sp_statement.pos_start" }
+      ],
+      "default": "end",
+      "visible_if": "{{ section.settings.sticker_text != blank }}"
+    },
+    { "type": "range", "id": "sticker_rotation", "label": "t:sp_statement.sticker_rotation", "min": -30, "max": 30, "step": 1, "unit": "°", "default": 10, "visible_if": "{{ section.settings.sticker_text != blank }}" },
+    { "type": "color_scheme", "id": "sticker_color_scheme", "label": "t:sp_statement.sticker_color_scheme", "default": "scheme-1", "visible_if": "{{ section.settings.sticker_text != blank }}" },
+
+    { "type": "header", "content": "t:sp_statement.marquee_group" },
+    { "type": "paragraph", "content": "t:sp_statement.marquee_info" },
+    { "type": "text", "id": "marquee_label", "label": "t:sp_statement.marquee_label", "info": "t:sp_statement.marquee_label_info" },
+    { "type": "range", "id": "marquee_duration", "label": "t:sp_statement.marquee_duration", "min": 10, "max": 120, "step": 5, "unit": "s", "default": 40, "info": "t:sp_statement.marquee_duration_info" },
+    {
+      "type": "select",
+      "id": "icon_style",
+      "label": "t:sp_statement.icon_style",
+      "options": [
+        { "value": "plain", "label": "t:sp_statement.icon_plain" },
+        { "value": "circle", "label": "t:sp_statement.icon_circle" }
+      ],
+      "default": "circle"
+    },
+    { "type": "checkbox", "id": "show_line", "label": "t:sp_statement.show_line", "default": true },
+
+    { "type": "header", "content": "t:sp_statement.style_group" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:sp_statement.color_scheme", "default": "scheme-2" },
+    { "type": "range", "id": "padding_top", "label": "t:sp_spacing.padding_top", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "t:sp_spacing.padding_bottom", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "t:sp_statement.block_name",
+      "settings": [
+        { "type": "image_picker", "id": "icon", "label": "t:sp_statement.icon", "info": "t:sp_statement.icon_info" },
+        { "type": "text", "id": "label", "label": "t:sp_statement.label", "default": "Feature" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sp_statement.preset_name",
+      "settings": { "sticker_text": "Sweet adventures await!" },
+      "blocks": [
+        { "type": "item", "settings": { "label": "All natural" } },
+        { "type": "item", "settings": { "label": "Small batch" } },
+        { "type": "item", "settings": { "label": "Made with care" } },
+        { "type": "item", "settings": { "label": "Free shipping" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
